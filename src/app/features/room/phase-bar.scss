@@ -1,0 +1,54 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.step {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-s);
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+
+  &.current {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-weight: 600;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 4ch;
+  text-align: right;
+
+  &.expired {
+    color: var(--color-danger);
+  }
+}
+
+.ready-count {
+  font-size: var(--font-size-s);
+}

@@ -1,0 +1,52 @@
+<nav class="bar" aria-label="Phasen">
+  <ol class="steps">
+    @for (phase of phases(); track phase) {
+      <li class="step" [class.current]="phase === room.phase()" [attr.aria-current]="phase === room.phase() ? 'step' : null">
+        {{ labels[phase] }}
+      </li>
+    }
+  </ol>
+
+  <div class="controls">
+    @if (timer(); as t) {
+      @if (t.durationMs || running() || paused()) {
+        <span class="timer" [class.expired]="expired()" [class.running]="running()" role="timer" aria-live="off">
+          {{ expired() ? 'Zeit um' : remainingLabel() }}
+        </span>
+      }
+      @if (room.isModerator() && !room.isClosed() && room.phase() !== 'lobby') {
+        @if (running()) {
+          <button class="btn btn-small" type="button" (click)="pause()">Pause</button>
+        } @else {
+          <button class="btn btn-small" type="button" (click)="start()">{{ paused() ? 'Weiter' : 'Timer starten' }}</button>
+        }
+        <button class="btn btn-small btn-ghost" type="button" (click)="addMinute()">+1 Min</button>
+        @if (running() || paused()) {
+          <button class="btn btn-small btn-ghost" type="button" (click)="resetTimer()">Zurücksetzen</button>
+        }
+      }
+    }
+    <button class="btn btn-small btn-ghost" type="button" [attr.aria-pressed]="soundOn()" (click)="toggleSound()" [title]="soundOn() ? 'Ton aus' : 'Ton an'">
+      {{ soundOn() ? '🔔' : '🔕' }}
+    </button>
+
+    @if (showReady()) {
+      <span class="muted ready-count">{{ readyCount() }} von {{ room.peers().length }} fertig</span>
+      <button class="btn btn-small" type="button" [class.btn-primary]="selfReady()" [attr.aria-pressed]="selfReady()" (click)="toggleReady()">
+        {{ selfReady() ? 'Fertig ✓' : 'Ich bin fertig' }}
+      </button>
+    }
+
+    @if (room.isModerator() && !room.isClosed()) {
+      @if (room.phase() !== 'lobby') {
+        <button class="btn btn-small btn-ghost" type="button" [attr.aria-pressed]="room.meta()?.locked" (click)="toggleLock()">
+          {{ room.meta()?.locked ? 'Entsperren' : 'Sperren' }}
+        </button>
+      }
+      <button class="btn btn-small btn-ghost" type="button" [disabled]="!previous()" (click)="goTo(previous())">Zurück</button>
+      <button class="btn btn-small btn-primary" type="button" [disabled]="!next()" (click)="goTo(next())">
+        {{ next() ? 'Weiter: ' + labels[next()!] : 'Letzte Phase' }}
+      </button>
+    }
+  </div>
+</nav>

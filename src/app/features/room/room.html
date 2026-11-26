@@ -1,0 +1,102 @@
+@if (!name()) {
+  <main class="name-prompt">
+    <form class="panel name-form" (submit)="$event.preventDefault(); saveName()">
+      <h1>Willkommen zur Retro</h1>
+      <label class="label" for="room-name">Wie heißt du?</label>
+      <input id="room-name" class="input" maxlength="40" autocomplete="name" [value]="nameDraft()" (input)="nameDraft.set($any($event.target).value)" />
+      <button class="btn btn-primary" type="submit" [disabled]="!nameDraft().trim()">Beitreten</button>
+    </form>
+  </main>
+} @else if (!room.snapshot()) {
+  <main class="waiting">
+    <p>Verbinde mit der Retro…</p>
+    <p class="muted">
+      @if (room.signalingConnected()) {
+        Warte auf eine andere Person im Raum. Die Daten liegen nur in den Browsern der Teilnehmenden.
+      } @else {
+        Signalisierungs-Server nicht erreichbar.
+      }
+    </p>
+    <button class="btn btn-ghost" type="button" (click)="leave()">Zur Startseite</button>
+  </main>
+} @else {
+  <header class="header">
+    <div class="title-block">
+      <h1 class="title">{{ room.meta()?.title }}</h1>
+      <span class="muted status" [class.offline]="!room.signalingConnected()">
+        @if (room.signalingConnected()) {
+          Verbunden mit {{ room.connectedPeerCount() }} von {{ otherPeerCount() }}
+        } @else {
+          Offline
+        }
+      </span>
+    </div>
+
+    <ul class="peers" aria-label="Teilnehmende">
+      @for (peer of room.peers(); track peer.clientId) {
+        <li class="peer">
+          <button
+            class="avatar"
+            type="button"
+            [style.background]="peer.color"
+            [class.self]="peer.isSelf"
+            [title]="peer.name + (moderators().includes(peer.clientId) ? ' (Moderation)' : '') + (peer.typing ? ' schreibt…' : '')"
+            [disabled]="!room.isModerator() || peer.isSelf"
+            (click)="togglePeerMenu(peer.clientId)"
+          >
+            {{ initials(peer.name) }}
+            @if (moderators().includes(peer.clientId)) {
+              <span class="crown" aria-label="Moderation">★</span>
+            }
+            @if (peer.typing) {
+              <span class="typing" aria-label="schreibt">…</span>
+            }
+          </button>
+          @if (openPeerMenu() === peer.clientId) {
+            <div class="panel peer-menu" role="menu">
+              <strong>{{ peer.name }}</strong>
+              @if (moderators().includes(peer.clientId)) {
+                <button class="btn btn-ghost btn-small" type="button" role="menuitem" (click)="setModerator(peer.clientId, false)">Moderation entziehen</button>
+              } @else {
+                <button class="btn btn-ghost btn-small" type="button" role="menuitem" (click)="setModerator(peer.clientId, true)">Zur Co-Moderation machen</button>
+                <button class="btn btn-ghost btn-small" type="button" role="menuitem" (click)="handOver(peer.clientId)">Moderation übergeben</button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="header-actions">
+      <button class="btn btn-small" type="button" (click)="copyLink()">{{ copied() ? 'Kopiert' : 'Link kopieren' }}</button>
+      <button class="btn btn-ghost btn-small" type="button" (click)="leave()">Verlassen</button>
+    </div>
+  </header>
+
+  <app-phase-bar />
+
+  <main class="content">
+    @switch (room.phase()) {
+      @case ('lobby') {
+        <app-lobby />
+      }
+      @case ('checkin') {
+        <app-checkin />
+      }
+      @case ('review') {
+        <app-review />
+      }
+      @case ('discuss') {
+        <app-discuss />
+      }
+      @case ('close') {
+        <app-close />
+      }
+      @default {
+        @if (boardPhase()) {
+          <app-board />
+        }
+      }
+    }
+  </main>
+}

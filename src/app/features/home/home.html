@@ -1,0 +1,26 @@
+<main class="home">
+  <h1>Retro</h1>
+  <p class="muted">Neue Retro anlegen und den Link mit dem Team teilen. Kein Account nötig, nichts wird auf einem Server gespeichert.</p>
+
+  <form class="panel form" (ngSubmit)="create()">
+    <div>
+      <label class="label" for="home-name">Dein Name</label>
+      <input id="home-name" class="input" name="name" required maxlength="40" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+    </div>
+    <div>
+      <label class="label" for="home-title">Titel</label>
+      <input id="home-title" class="input" name="title" maxlength="80" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+    </div>
+    <fieldset class="templates">
+      <legend class="label">Vorlage</legend>
+      @for (template of templates; track template.id) {
+        <label class="template" [class.selected]="templateId() === template.id">
+          <input type="radio" name="template" [value]="template.id" [checked]="templateId() === template.id" (change)="templateId.set(template.id)" />
+          <span class="template-name">{{ template.name }}</span>
+          <span class="muted template-columns">{{ template.description }} · {{ template.columns.length }} Spalten</span>
+        </label>
+      }
+    </fieldset>
+    <button class="btn btn-primary" type="submit" [disabled]="!name().trim()">Retro anlegen</button>
+  </form>
+</main>
