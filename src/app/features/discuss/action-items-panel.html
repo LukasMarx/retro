@@ -1,0 +1,42 @@
+<section class="panel actions">
+  <h2>Maßnahmen dieser Retro</h2>
+  @if (items().length === 0) {
+    <p class="muted">Noch keine Maßnahmen.</p>
+  } @else {
+    <ul class="list">
+      @for (item of items(); track item.id) {
+        <li class="item">
+          @if (editingId() === item.id) {
+            <form class="edit" (submit)="$event.preventDefault(); save(item)">
+              <label class="label" [attr.for]="'e-title-' + item.id">Titel</label>
+              <input class="input" [id]="'e-title-' + item.id" [maxLength]="maxTitleLength" [value]="title()" (input)="bind(title, $event)" required />
+              <label class="label" [attr.for]="'e-owner-' + item.id">Verantwortlich</label>
+              <input class="input" [id]="'e-owner-' + item.id" [value]="owner()" (input)="bind(owner, $event)" required />
+              <label class="label" [attr.for]="'e-due-' + item.id">Fällig am</label>
+              <input class="input" [id]="'e-due-' + item.id" type="date" [value]="dueDate()" (input)="bind(dueDate, $event)" />
+              <div class="row">
+                <button class="btn btn-primary btn-small" type="submit" [disabled]="!editValid()">Speichern</button>
+                <button class="btn btn-ghost btn-small" type="button" (click)="cancel()">Abbrechen</button>
+              </div>
+            </form>
+          } @else {
+            <strong class="title">{{ item.title }}</strong>
+            <span class="muted">Verantwortlich: {{ item.owner }}</span>
+            @if (item.dueDate) {
+              <span class="muted">Fällig: {{ item.dueDate }}</span>
+            }
+            @if (item.sourceTopicTitle) {
+              <span class="muted">Thema: {{ item.sourceTopicTitle }}</span>
+            }
+            @if (room.canEdit()) {
+              <div class="row">
+                <button class="btn btn-small" type="button" [attr.aria-label]="'Maßnahme bearbeiten: ' + item.title" (click)="edit(item)">Bearbeiten</button>
+                <button class="btn btn-danger btn-small" type="button" [attr.aria-label]="'Maßnahme löschen: ' + item.title" (click)="remove(item)">Löschen</button>
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

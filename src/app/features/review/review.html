@@ -1,1 +1,95 @@
-<p class="muted">ReviewComponent</p>
+<section class="review">
+  <h2>Rückblick Maßnahmen</h2>
+  @if (previousTitle(); as title) {
+    <p class="muted">Importiert aus: {{ title }}</p>
+  }
+
+  @if (items().length === 0) {
+    <div class="panel empty">
+      <p>Keine Maßnahmen aus der letzten Retro importiert.</p>
+      <p class="muted">Die Moderation kann diese Phase überspringen.</p>
+    </div>
+  } @else {
+    <ul class="summary" aria-label="Zusammenfassung nach Status">
+      @for (entry of summary(); track entry.status) {
+        <li>{{ statusLabels[entry.status] }}: <strong>{{ entry.count }}</strong></li>
+      }
+    </ul>
+
+    <ul class="items">
+      @for (item of items(); track item.id) {
+        <li class="panel item" [class.long-open]="isLongOpen(item)">
+          <div class="item-head">
+            <h3>{{ item.title }}</h3>
+            <span class="status-badge" [attr.data-status]="item.status">{{ statusLabels[item.status] }}</span>
+          </div>
+
+          @if (isLongOpen(item)) {
+            <p class="long-open-note"><span aria-hidden="true">⚠ </span>Seit {{ item.openSinceRetros }} Retros offen</p>
+          }
+
+          <dl class="meta">
+            <div>
+              <dt>Verantwortlich</dt>
+              <dd>{{ item.owner }}</dd>
+            </div>
+            @if (item.dueDate) {
+              <div>
+                <dt>Fällig</dt>
+                <dd>{{ item.dueDate }}</dd>
+              </div>
+            }
+            @if (item.linearUrl) {
+              <div>
+                <dt>Linear</dt>
+                <dd><a [href]="item.linearUrl" target="_blank" rel="noopener noreferrer">{{ item.linearUrl }}</a></dd>
+              </div>
+            }
+          </dl>
+
+          @if (item.description) {
+            <p class="description">{{ item.description }}</p>
+          }
+
+          @if (item.status === 'discarded' && item.discardReason) {
+            <p class="muted">Grund fürs Verwerfen: {{ item.discardReason }}</p>
+          }
+
+          @if (canModerate()) {
+            <div class="controls">
+              <label class="label" [attr.for]="'status-' + item.id">Status</label>
+              <select class="select" [id]="'status-' + item.id" [value]="item.status" (change)="changeStatus(item, $event)">
+                @for (status of statuses; track status) {
+                  <option [value]="status" [selected]="status === item.status">{{ statusLabels[status] }}</option>
+                }
+              </select>
+
+              @if (isLongOpen(item) && discardingId() !== item.id) {
+                <button class="btn btn-small" type="button" (click)="keepOpen(item)">Weiterführen</button>
+                <button class="btn btn-danger btn-small" type="button" (click)="startDiscard(item)">Verwerfen</button>
+              }
+            </div>
+
+            @if (discardingId() === item.id) {
+              <form class="discard" (submit)="$event.preventDefault(); confirmDiscard(item)">
+                <label class="label" [attr.for]="'reason-' + item.id">Grund fürs Verwerfen (Pflicht)</label>
+                <input
+                  class="input"
+                  [id]="'reason-' + item.id"
+                  [maxLength]="maxReasonLength"
+                  [value]="reasonDraft()"
+                  (input)="setReasonDraft($event)"
+                  required
+                />
+                <div class="discard-actions">
+                  <button class="btn btn-danger btn-small" type="submit" [disabled]="!reasonValid()">Verwerfen speichern</button>
+                  <button class="btn btn-ghost btn-small" type="button" (click)="cancelDiscard()">Abbrechen</button>
+                </div>
+              </form>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

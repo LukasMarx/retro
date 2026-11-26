@@ -1,1 +1,57 @@
-<p class="muted">CheckInComponent</p>
+<section class="panel checkin">
+  <h2>Check-in</h2>
+  <p class="question" id="checkin-question">{{ question() }}</p>
+
+  <div class="scale" role="radiogroup" aria-labelledby="checkin-question">
+    @for (value of scale; track value) {
+      <label class="scale-option" [class.selected]="myAnswer() === value" [class.disabled]="!canAnswer()">
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="checkin-answer"
+          [value]="value"
+          [checked]="myAnswer() === value"
+          [disabled]="!canAnswer()"
+          (change)="answer(value)"
+        />
+        <span class="scale-value">{{ value }}</span>
+      </label>
+    }
+  </div>
+  <div class="scale-ends muted" aria-hidden="true">
+    <span>1 = gar nicht</span>
+    <span>5 = voll und ganz</span>
+  </div>
+
+  @if (myAnswer() !== null) {
+    <p class="muted">Deine Antwort: <strong>{{ myAnswer() }}</strong>@if (!revealed()) { (kann bis zum Aufdecken geändert werden) }</p>
+  }
+
+  @if (!revealed()) {
+    <p class="progress" aria-live="polite">{{ answeredCount() }} von {{ peerCount() }} haben geantwortet</p>
+  } @else {
+    <div class="result">
+      <h3>Ergebnis</h3>
+      <ul class="bars">
+        @for (row of distribution(); track row.value) {
+          <li class="bar-row">
+            <span class="bar-label">{{ row.value }}</span>
+            <span class="bar-track" aria-hidden="true"><span class="bar-fill" [style.width.%]="row.percent"></span></span>
+            <span class="bar-count">{{ row.count }} {{ row.count === 1 ? 'Stimme' : 'Stimmen' }}</span>
+          </li>
+        }
+      </ul>
+      <p class="average">Durchschnitt: <strong>{{ average() ?? '–' }}</strong></p>
+    </div>
+  }
+
+  @if (room.isModerator()) {
+    <div class="moderation">
+      @if (!revealed()) {
+        <button class="btn btn-primary" type="button" (click)="setRevealed(true)">Aufdecken</button>
+      } @else {
+        <button class="btn" type="button" (click)="setRevealed(false)">Wieder verdecken</button>
+      }
+    </div>
+  }
+</section>

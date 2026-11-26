@@ -1,59 +1,43 @@
-# RetroTool
+# Retro-Tool
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Ein Retrospektiven-Tool für Teams, das ohne Backend auskommt. Alle Teilnehmenden verbinden sich direkt per Peer-to-Peer (WebRTC) und synchronisieren den Raumzustand mit Yjs. Ein schlanker Signaling-Server vermittelt nur den Verbindungsaufbau und sieht keine Inhalte.
 
-## Development server
+## Wichtig zur Datenhaltung
 
-To start a local development server, run:
+Die Daten liegen ausschließlich in den Browsern der Teilnehmenden. Es gibt keinen Server, der Retros speichert. Der Export (Markdown oder JSON) im Abschluss ist die einzige dauerhafte Kopie. Die JSON-Datei kann in der nächsten Retro in der Lobby importiert werden, damit offene Maßnahmen im Rückblick auftauchen.
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Lokal starten
 
 ```bash
-ng generate component component-name
+npm install
+npm run signaling   # Signaling-Server auf Port 4444
+npm start           # Entwicklungsserver auf http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Signaling-URL konfigurieren
+
+Die URL(s) des Signaling-Servers stehen im Meta-Tag `<meta name="retro-signaling">` in `src/index.html`. Mehrere URLs werden durch Kommas getrennt. Ohne Eintrag wird `ws://localhost:4444` verwendet.
+
+```html
+<meta name="retro-signaling" content="wss://signaling.example.com,wss://backup.example.com" />
+```
+
+## Build und Deployment
 
 ```bash
-ng generate --help
+npm run build
 ```
 
-## Building
+Das Ergebnis in `dist/` besteht aus statischen Dateien und kann bei jedem Static-Hosting liegen. Zusätzlich muss ein erreichbarer Signaling-Server laufen (`y-webrtc-signaling`, hinter TLS als `wss://`, wenn die App über HTTPS ausgeliefert wird).
 
-To build the project run:
+## Vertrauensmodell
+
+- Rollen (Moderation) und verdeckte Karten sind reine Oberflächenfunktionen. Wer den Raum technisch manipuliert, kann sie umgehen.
+- Das Raumpasswort steht im URL-Fragment (`#room=…&key=…`). Es wird nicht an Server gesendet, wer den Link hat, kann mitmachen.
+- Anonyme Retros entfernen Autorennamen aus dem Export, schützen aber nicht vor Teilnehmenden, die den Datenverkehr selbst auslesen.
+
+## Tests
 
 ```bash
-ng build
+npm test
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,1 +1,103 @@
-<p class="muted">CloseComponent</p>
+@if (room.snapshot(); as snapshot) {
+  <div class="close">
+    @if (room.isClosed()) {
+      <p class="banner" role="status">Retro abgeschlossen</p>
+    }
+
+    <section class="panel">
+      <h2>Zusammenfassung</h2>
+      <dl class="stats">
+        <div>
+          <dt>Teilnehmende</dt>
+          <dd>{{ participantCount() }}</dd>
+        </div>
+        <div>
+          <dt>Check-in Durchschnitt</dt>
+          <dd>{{ checkInAverage() }}</dd>
+        </div>
+        <div>
+          <dt>ROTI Durchschnitt</dt>
+          <dd>{{ rotiAverage() }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h3>Maßnahmen</h3>
+      @if (actionItems().length) {
+        <ul class="list">
+          @for (item of actionItems(); track item.id) {
+            <li>
+              <strong>{{ item.title }}</strong>
+              <span class="status">{{ statusLabels[item.status] }}</span>
+              <span class="muted">
+                {{ item.owner || 'Ohne Verantwortliche' }}
+                @if (item.dueDate) {
+                  · fällig am {{ item.dueDate }}
+                }
+                @if (item.imported) {
+                  · aus der letzten Retro
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Keine Maßnahmen vereinbart.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h3>Top-Themen</h3>
+      @if (topTopics().length) {
+        <ol class="list">
+          @for (topic of topTopics(); track topic.id) {
+            <li>
+              <strong>{{ topic.title }}</strong>
+              <span class="status">{{ topic.votes }} Stimmen</span>
+              @if (topic.note) {
+                <span class="muted">{{ topic.note }}</span>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="muted">Keine Themen.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h3>ROTI: Hat sich die investierte Zeit gelohnt?</h3>
+      <div class="roti" role="group" aria-label="ROTI-Bewertung von 1 bis 5">
+        @for (value of rotiScale; track value) {
+          <button class="btn roti-button" type="button" [class.selected]="ownRoti() === value" [attr.aria-pressed]="ownRoti() === value" (click)="room.setRoti(value)">
+            {{ value }}
+          </button>
+        }
+      </div>
+      <p class="muted">{{ rotiValues().length }} Bewertungen, Durchschnitt {{ rotiAverage() }}</p>
+    </section>
+
+    <section class="panel">
+      <h3>Export</h3>
+      <p class="muted">Die Daten liegen nur in den Browsern der Teilnehmenden. Exportiere die Retro, um sie zu behalten.</p>
+      <div class="actions">
+        <button class="btn" type="button" (click)="copyMarkdown()">Markdown kopieren</button>
+        <button class="btn" type="button" (click)="downloadMarkdown()">Markdown herunterladen</button>
+        <button class="btn" type="button" (click)="downloadJson()">JSON herunterladen</button>
+        <span class="muted" role="status">{{ copied() ? 'Kopiert' : '' }}</span>
+      </div>
+    </section>
+
+    @if (room.isModerator()) {
+      <section class="panel">
+        @if (room.isClosed()) {
+          <p class="muted">Das Board ist schreibgeschützt.</p>
+          <button class="btn" type="button" (click)="reopen()">Wieder öffnen</button>
+        } @else {
+          <button class="btn btn-primary" type="button" (click)="close()">Retro abschließen</button>
+        }
+      </section>
+    }
+  </div>
+}

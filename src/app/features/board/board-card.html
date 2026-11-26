@@ -1,0 +1,102 @@
+<article
+  class="card"
+  [class.hidden-card]="!visible()"
+  [class.dragging]="dragging()"
+  [style.--accent]="color()"
+  [attr.draggable]="movable() && visible() && !editing() ? 'true' : null"
+  (dragstart)="onDragStart($event)"
+  (dragend)="onDragEnd()"
+>
+  @if (!visible()) {
+    <p class="placeholder">Verdeckte Karte</p>
+  } @else if (editing()) {
+    <label class="visually-hidden" [for]="'edit-' + card().id">Kartentext bearbeiten</label>
+    <textarea
+      #editField
+      class="textarea"
+      [id]="'edit-' + card().id"
+      [maxLength]="maxLength"
+      [value]="editDraft()"
+      (input)="editDraft.set($any($event.target).value)"
+      (keydown.enter)="onEditEnter($event)"
+      (keydown.escape)="cancelEdit()"
+    ></textarea>
+    <div class="actions">
+      <button class="btn btn-primary btn-small" type="button" [disabled]="!editDraft().trim()" (click)="saveEdit()">Speichern</button>
+      <button class="btn btn-ghost btn-small" type="button" (click)="cancelEdit()">Abbrechen</button>
+      <span class="muted counter">{{ editDraft().length }} / {{ maxLength }}</span>
+    </div>
+  } @else {
+    <p class="text">{{ card().text }}</p>
+  }
+
+  <div class="meta">
+    @if (inGroup() && columnName()) {
+      <span class="tag">{{ columnName() }}</span>
+    }
+    @if (authorLabel()) {
+      <span class="muted author">{{ authorLabel() }}</span>
+    }
+    @if (visible() && own() && !card().revealed) {
+      <span class="tag tag-hidden">verdeckt</span>
+    }
+  </div>
+
+  @if (!editing()) {
+    @if (confirmingDelete()) {
+      <div class="actions" role="group" aria-label="Löschen bestätigen">
+        <span>Karte wirklich löschen?</span>
+        <button class="btn btn-danger btn-small" type="button" aria-label="Karte endgültig löschen" (click)="confirmDelete()">Löschen</button>
+        <button class="btn btn-ghost btn-small" type="button" (click)="confirmingDelete.set(false)">Abbrechen</button>
+      </div>
+    } @else {
+      <div class="actions">
+        @if (showReveal()) {
+          <button class="btn btn-small" type="button" aria-label="Karte aufdecken" (click)="reveal()">Aufdecken</button>
+        }
+        @if (showEdit()) {
+          <button class="btn btn-ghost btn-small" type="button" aria-label="Karte bearbeiten" (click)="startEdit()">Bearbeiten</button>
+        }
+        @if (showDelete()) {
+          <button class="btn btn-ghost btn-small" type="button" aria-label="Karte löschen" (click)="confirmingDelete.set(true)">Löschen</button>
+        }
+        @if (showMenu()) {
+          <button
+            class="btn btn-ghost btn-small"
+            type="button"
+            aria-label="Karte verschieben oder gruppieren"
+            [attr.aria-expanded]="menuOpen()"
+            (click)="toggleMenu()"
+            (keydown.escape)="menuOpen.set(false)"
+          >
+            Verschieben
+          </button>
+        }
+      </div>
+    }
+
+    @if (menuOpen()) {
+      <div class="menu" role="group" aria-label="Karten-Aktionen" (keydown.escape)="menuOpen.set(false)">
+        @if (canMove()) {
+          @for (column of otherColumns(); track column.id) {
+            <button class="btn btn-small" type="button" (click)="chooseColumn(column.id)">Verschieben nach {{ column.name }}</button>
+          }
+        }
+        @if (canGroup()) {
+          @if (inGroup()) {
+            <button class="btn btn-small" type="button" (click)="chooseRelease()">Aus Gruppe lösen</button>
+          }
+          @if (availableTargets().length > 0) {
+            <label class="visually-hidden" [for]="'group-' + card().id">Gruppieren mit …</label>
+            <select class="select" [id]="'group-' + card().id" (change)="chooseTarget($event)">
+              <option value="">Gruppieren mit …</option>
+              @for (target of availableTargets(); track target.kind + target.id) {
+                <option [value]="target.kind + ':' + target.id">{{ target.label }}</option>
+              }
+            </select>
+          }
+        }
+      </div>
+    }
+  }
+</article>

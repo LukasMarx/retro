@@ -1,0 +1,21 @@
+.import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+#import-file:focus-visible + .btn {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.message {
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--font-size-s);
+
+  &.error {
+    color: var(--color-danger);
+  }
+}

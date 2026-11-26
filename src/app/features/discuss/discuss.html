@@ -1,1 +1,81 @@
-<p class="muted">DiscussComponent</p>
+<div class="layout">
+  <aside class="topics panel" aria-labelledby="topics-heading">
+    <h2 id="topics-heading">Themen</h2>
+    <p class="muted overview" aria-live="polite">{{ discussedCount() }} von {{ topics().length }} besprochen</p>
+    <ul class="topic-list">
+      @for (topic of topics(); track topic.id) {
+        <li>
+          @if (room.isModerator()) {
+            <button
+              class="topic-item"
+              type="button"
+              [class.active]="topic.id === focused()?.id"
+              [attr.aria-current]="topic.id === focused()?.id ? 'true' : null"
+              (click)="focus(topic)"
+            >
+              <span class="topic-title">{{ topic.title }}</span>
+              <span class="topic-meta">{{ votesLabel(topic.votes) }}@if (topic.discussedAt !== null) { · ✓ besprochen }</span>
+            </button>
+          } @else {
+            <div class="topic-item" [class.active]="topic.id === focused()?.id" [attr.aria-current]="topic.id === focused()?.id ? 'true' : null">
+              <span class="topic-title">{{ topic.title }}</span>
+              <span class="topic-meta">{{ votesLabel(topic.votes) }}@if (topic.discussedAt !== null) { · ✓ besprochen }</span>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="muted">Keine Themen vorhanden.</li>
+      }
+    </ul>
+  </aside>
+
+  <section class="focus panel" aria-labelledby="focus-heading">
+    @if (focused(); as topic) {
+      <div class="focus-head">
+        <h2 id="focus-heading">{{ topic.title }}</h2>
+        <span class="votes">{{ votesLabel(topic.votes) }}</span>
+      </div>
+      @if (topic.discussedAt !== null) {
+        <p class="discussed">✓ Besprochen</p>
+      }
+      <ul class="cards">
+        @for (card of topic.cards; track card.id) {
+          <li class="card">
+            <p>{{ card.text }}</p>
+            @if (!anonymous() && card.authorName) {
+              <span class="muted">{{ card.authorName }}</span>
+            }
+          </li>
+        }
+      </ul>
+
+      <app-topic-note [topic]="topic" />
+
+      @if (room.isModerator()) {
+        <div class="moderation">
+          <button class="btn" type="button" [attr.aria-pressed]="topic.discussedAt !== null" (click)="toggleDiscussed(topic)">
+            {{ topic.discussedAt !== null ? 'Als unbesprochen markieren' : 'Als besprochen markieren' }}
+          </button>
+          <button class="btn btn-primary" type="button" [disabled]="!nextTopic()" (click)="focus(nextTopic())">Nächstes Thema</button>
+        </div>
+      }
+    } @else {
+      <h2 id="focus-heading">Fokus</h2>
+      @if (room.isModerator()) {
+        <p>Wähle links ein Thema, das ihr besprechen wollt.</p>
+        <button class="btn btn-primary" type="button" [disabled]="!nextTopic()" (click)="focus(nextTopic())">Nächstes Thema</button>
+      } @else {
+        <p>Die Moderation wählt das nächste Thema.</p>
+      }
+    }
+  </section>
+
+  <aside class="side">
+    @if (focused(); as topic) {
+      <div class="panel">
+        <app-action-item-form [topic]="topic" />
+      </div>
+    }
+    <app-action-items-panel />
+  </aside>
+</div>

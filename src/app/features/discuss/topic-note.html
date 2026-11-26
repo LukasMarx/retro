@@ -1,0 +1,11 @@
+<label class="label" for="topic-note">Notiz zum Thema</label>
+<textarea
+  id="topic-note"
+  class="textarea"
+  rows="4"
+  [value]="draft()"
+  [readOnly]="!editable()"
+  (input)="onInput($event)"
+  (focus)="onFocus()"
+  (blur)="onBlur()"
+></textarea>

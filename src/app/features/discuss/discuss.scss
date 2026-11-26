@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  padding: var(--space-4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(260px, 340px);
+  gap: var(--space-4);
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+h2 {
+  margin-top: 0;
+  font-size: var(--font-size-l);
+}
+
+.overview {
+  margin: 0 0 var(--space-3);
+}
+
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.topic-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  &.active {
+    border-color: var(--color-primary);
+    box-shadow: inset 4px 0 0 var(--color-primary);
+  }
+}
+
+button.topic-item {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.topic-title {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.topic-meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+}
+
+.focus {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.focus-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    overflow-wrap: anywhere;
+  }
+}
+
+.votes {
+  flex-shrink: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+
+.discussed {
+  margin: 0;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.card {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+
+  p {
+    margin: 0 0 var(--space-1);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.moderation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-4);
+}
