@@ -18,10 +18,6 @@
       </label>
     }
   </div>
-  <div class="scale-ends muted" aria-hidden="true">
-    <span>1 = gar nicht</span>
-    <span>5 = voll und ganz</span>
-  </div>
 
   @if (myAnswer() !== null) {
     <p class="muted">Deine Antwort: <strong>{{ myAnswer() }}</strong>@if (!revealed()) { (kann bis zum Aufdecken geändert werden) }</p>

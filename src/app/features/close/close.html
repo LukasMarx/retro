@@ -54,7 +54,7 @@
           @for (topic of topTopics(); track topic.id) {
             <li>
               <strong>{{ topic.title }}</strong>
-              <span class="status">{{ topic.votes }} Stimmen</span>
+              <span class="status">{{ topic.votes }} {{ topic.votes === 1 ? 'Stimme' : 'Stimmen' }}</span>
               @if (topic.note) {
                 <span class="muted">{{ topic.note }}</span>
               }
