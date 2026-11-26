@@ -261,6 +261,7 @@ export class RoomService {
           settings: structuredClone(template.settings),
           columns: template.columns.map((column) => ({ ...column, id: newId() })),
           focusTopicId: null,
+          checkInRevealed: false,
           timer: { endsAt: null, pausedRemainingMs: null, durationMs: 0 },
           locked: false,
           closedAt: null,

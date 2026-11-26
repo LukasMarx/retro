@@ -54,6 +54,7 @@ export interface RetroMeta {
   settings: RetroSettings;
   columns: ColumnDef[];
   focusTopicId: string | null;
+  checkInRevealed: boolean;
   timer: TimerState;
   locked: boolean;
   closedAt: number | null;
