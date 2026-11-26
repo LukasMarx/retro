@@ -1,15 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import * as Y from 'yjs';
-import { WebrtcProvider } from 'y-webrtc';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import { IdentityService, RoomIdentity } from './identity.service';
 import { newId, newPassword } from './ids';
+import { PeerSyncProvider } from './peer-sync';
+import { TrysteroLink } from './trystero-link';
 import { ActionItem, Card, Group, Peer, Phase, RetroMeta, RoomSnapshot, TemplateDef, VoteMap } from './model';
 
-const SIGNALING_META_NAME = 'retro-signaling';
-const FALLBACK_SIGNALING_URL = 'ws://localhost:4444';
-const MAX_PEER_CONNECTIONS = 40;
-const ROOM_NAME_PREFIX = 'pixxio-retro-';
+const PERSISTENCE_PREFIX = 'pixxio-retro-';
 
 interface YParts {
   meta: Y.Map<unknown>;
@@ -29,21 +27,12 @@ interface AwarenessUser {
   color: string;
 }
 
-export const signalingUrls = (): string[] => {
-  const content = document.querySelector<HTMLMetaElement>(`meta[name="${SIGNALING_META_NAME}"]`)?.content;
-  const urls = (content ?? '')
-    .split(',')
-    .map((url) => url.trim())
-    .filter(Boolean);
-  return urls.length ? urls : [FALLBACK_SIGNALING_URL];
-};
-
 @Injectable({ providedIn: 'root' })
 export class RoomService {
   private readonly identityService = inject(IdentityService);
 
   private doc: Y.Doc | null = null;
-  private provider: WebrtcProvider | null = null;
+  private provider: PeerSyncProvider | null = null;
   private persistence: IndexeddbPersistence | null = null;
 
   public readonly roomId = signal<string | null>(null);
@@ -52,7 +41,7 @@ export class RoomService {
   public readonly snapshot = signal<RoomSnapshot | null>(null);
   public readonly peers = signal<Peer[]>([]);
   public readonly connectedPeerCount = signal(0);
-  public readonly signalingConnected = signal(false);
+  public readonly online = signal(navigator.onLine);
 
   public readonly meta = computed(() => this.snapshot()?.meta ?? null);
   public readonly phase = computed<Phase>(() => this.snapshot()?.meta.phase ?? 'lobby');
@@ -66,6 +55,11 @@ export class RoomService {
   });
   public readonly isClosed = computed(() => this.meta()?.closedAt != null);
   public readonly canEdit = computed(() => !this.isClosed() && (this.isModerator() || !this.meta()?.locked));
+
+  constructor() {
+    addEventListener('online', () => this.online.set(true));
+    addEventListener('offline', () => this.online.set(false));
+  }
 
   public create(title: string, template: TemplateDef): { roomId: string; password: string } {
     const roomId = newId();
@@ -95,7 +89,6 @@ export class RoomService {
     this.snapshot.set(null);
     this.peers.set([]);
     this.connectedPeerCount.set(0);
-    this.signalingConnected.set(false);
   }
 
   public shareLink(): string {
@@ -228,23 +221,16 @@ export class RoomService {
     this.identity.set(identity);
 
     if (identity.creator) {
-      this.persistence = new IndexeddbPersistence(ROOM_NAME_PREFIX + roomId, doc);
+      this.persistence = new IndexeddbPersistence(PERSISTENCE_PREFIX + roomId, doc);
     }
 
-    const provider = new WebrtcProvider(ROOM_NAME_PREFIX + roomId, doc, {
-      signaling: signalingUrls(),
-      password,
-      maxConns: MAX_PEER_CONNECTIONS,
-    });
+    const provider = new PeerSyncProvider(doc, new TrysteroLink(roomId, password));
     this.provider = provider;
 
     provider.awareness.setLocalStateField('user', this.awarenessUser(identity));
     provider.awareness.setLocalStateField('typing', false);
     provider.awareness.on('change', () => this.refreshPeers());
-    provider.on('peers', (event: { webrtcPeers: string[]; bcPeers: string[] }) =>
-      this.connectedPeerCount.set(event.webrtcPeers.length + event.bcPeers.length),
-    );
-    provider.on('status', (event: { connected: boolean }) => this.signalingConnected.set(event.connected));
+    provider.onPeersChange = () => this.connectedPeerCount.set(provider.peers.size);
 
     doc.on('update', () => this.refreshSnapshot());
     this.refreshSnapshot();

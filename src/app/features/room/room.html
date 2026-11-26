@@ -11,10 +11,10 @@
   <main class="waiting">
     <p>Verbinde mit der Retro…</p>
     <p class="muted">
-      @if (room.signalingConnected()) {
+      @if (room.online()) {
         Warte auf eine andere Person im Raum. Die Daten liegen nur in den Browsern der Teilnehmenden.
       } @else {
-        Signalisierungs-Server nicht erreichbar.
+        Keine Internetverbindung.
       }
     </p>
     <button class="btn btn-ghost" type="button" (click)="leave()">Zur Startseite</button>
@@ -23,8 +23,8 @@
   <header class="header">
     <div class="title-block">
       <h1 class="title">{{ room.meta()?.title }}</h1>
-      <span class="muted status" [class.offline]="!room.signalingConnected()">
-        @if (room.signalingConnected()) {
+      <span class="muted status" [class.offline]="!room.online()">
+        @if (room.online()) {
           Verbunden mit {{ room.connectedPeerCount() }} von {{ otherPeerCount() }}
         } @else {
           Offline

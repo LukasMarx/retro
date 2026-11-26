@@ -1,6 +1,6 @@
 # Retro-Tool
 
-Ein Retrospektiven-Tool für Teams, das ohne Backend auskommt. Alle Teilnehmenden verbinden sich direkt per Peer-to-Peer (WebRTC) und synchronisieren den Raumzustand mit Yjs. Ein schlanker Signaling-Server vermittelt nur den Verbindungsaufbau und sieht keine Inhalte.
+Ein Retrospektiven-Tool für Teams, das ohne Backend auskommt. Alle Teilnehmenden verbinden sich direkt per Peer-to-Peer (WebRTC) und synchronisieren den Raumzustand mit Yjs. Den Verbindungsaufbau vermittelt [Trystero](https://github.com/dmotz/trystero) über öffentliche Nostr-Relays. Einen eigenen Server braucht das Tool nicht.
 
 ## Wichtig zur Datenhaltung
 
@@ -10,17 +10,16 @@ Die Daten liegen ausschließlich in den Browsern der Teilnehmenden. Es gibt kein
 
 ```bash
 npm install
-npm run signaling   # Signaling-Server auf Port 4444
 npm start           # Entwicklungsserver auf http://localhost:4200
 ```
 
-## Signaling-URL konfigurieren
+Zum Ausprobieren mit mehreren Personen einen zweiten Browser oder ein Inkognito-Fenster nehmen. Ein zweiter Tab im selben Browser übernimmt sonst die Identität der Moderation.
 
-Die URL(s) des Signaling-Servers stehen im Meta-Tag `<meta name="retro-signaling">` in `src/index.html`. Mehrere URLs werden durch Kommas getrennt. Ohne Eintrag wird `ws://localhost:4444` verwendet.
+## Verbindungsaufbau
 
-```html
-<meta name="retro-signaling" content="wss://signaling.example.com,wss://backup.example.com" />
-```
+Die Browser finden sich über öffentliche Nostr-Relays, danach läuft alles direkt per WebRTC. Über die Relays gehen nur die Verbindungsdaten, verschlüsselt mit dem Raumpasswort. Die Relays sehen IP-Adressen und eine gehashte Raum-ID, aber keine Inhalte. Fallen sie aus, finden sich neue Peers nicht mehr; bestehende Verbindungen laufen weiter.
+
+Kommt in manchen Netzen keine direkte Verbindung zustande, lässt sich in `src/app/core/trystero-link.ts` ein TURN-Server über `turnConfig` eintragen.
 
 ## Build und Deployment
 
@@ -28,12 +27,12 @@ Die URL(s) des Signaling-Servers stehen im Meta-Tag `<meta name="retro-signaling
 npm run build
 ```
 
-Das Ergebnis in `dist/` besteht aus statischen Dateien und kann bei jedem Static-Hosting liegen. Zusätzlich muss ein erreichbarer Signaling-Server laufen (`y-webrtc-signaling`, hinter TLS als `wss://`, wenn die App über HTTPS ausgeliefert wird).
+Das Ergebnis in `dist/` besteht aus statischen Dateien und kann bei jedem Static-Hosting liegen, zum Beispiel GitLab Pages. WebRTC braucht HTTPS (außer auf `localhost`).
 
 ## Vertrauensmodell
 
 - Rollen (Moderation) und verdeckte Karten sind reine Oberflächenfunktionen. Wer den Raum technisch manipuliert, kann sie umgehen.
-- Das Raumpasswort steht im URL-Fragment (`#room=…&key=…`). Es wird nicht an Server gesendet, wer den Link hat, kann mitmachen.
+- Das Raumpasswort steht im URL-Fragment (`#room=…&key=…`). Es wird nicht an Server gesendet. Wer den Link hat, kann mitmachen.
 - Anonyme Retros entfernen Autorennamen aus dem Export, schützen aber nicht vor Teilnehmenden, die den Datenverkehr selbst auslesen.
 
 ## Tests
