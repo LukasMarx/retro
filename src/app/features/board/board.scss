@@ -72,7 +72,7 @@
 .columns {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(272px, 1fr);
+  grid-auto-columns: minmax(224px, 1fr);
   align-items: start;
   gap: var(--space-4);
   overflow-x: auto;
