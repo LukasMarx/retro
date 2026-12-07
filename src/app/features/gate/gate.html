@@ -1,0 +1,25 @@
+<main class="gate">
+  <form class="panel form" (ngSubmit)="submit()">
+    <span class="mark" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+    </span>
+    <h1>Retro</h1>
+    <div class="field">
+      <label class="label" for="gate-password">Passwort</label>
+      <input
+        id="gate-password"
+        class="input"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        [attr.aria-invalid]="wrong()"
+        aria-describedby="gate-error"
+        [ngModel]="password()"
+        (ngModelChange)="setPassword($event)"
+      />
+      <p id="gate-error" class="error" role="alert">{{ wrong() ? 'Das Passwort stimmt nicht.' : '' }}</p>
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="!password().trim()">Öffnen</button>
+  </form>
+</main>

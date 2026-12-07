@@ -39,10 +39,13 @@ Kommt in manchen Netzen keine direkte Verbindung zustande, lässt sich in `src/a
 npm run build
 ```
 
-Das Ergebnis in `dist/` besteht aus statischen Dateien und kann bei jedem Static-Hosting liegen, zum Beispiel GitLab Pages. WebRTC braucht HTTPS (außer auf `localhost`).
+Das Ergebnis in `dist/` besteht aus statischen Dateien und kann bei jedem Static-Hosting liegen. WebRTC braucht HTTPS (außer auf `localhost`).
+
+Jeder Push auf `main` baut die App mit `.github/workflows/pages.yml` und veröffentlicht sie auf GitHub Pages. Dafür muss im Repo unter Settings → Pages als Source „GitHub Actions“ gewählt sein.
 
 ## Vertrauensmodell
 
+- Die Seite fragt beim ersten Öffnen nach dem Passwort `retro` (`src/app/core/site-gate.ts`). Die Sperre läuft nur im Browser: Wer den Code liest, kommt auch ohne Passwort hinein.
 - Rollen (Moderation) und verdeckte Karten sind reine Oberflächenfunktionen. Wer den Raum technisch manipuliert, kann sie umgehen.
 - Das Raumpasswort steht im URL-Fragment (`#room=…&key=…`). Es wird nicht an Server gesendet. Wer den Link hat, kann mitmachen.
 - Anonyme Retros entfernen Autorennamen aus dem Export, schützen aber nicht vor Teilnehmenden, die den Datenverkehr selbst auslesen.

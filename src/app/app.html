@@ -1,4 +1,6 @@
-@if (route()) {
+@if (!unlocked()) {
+  <app-gate (unlocked)="unlocked.set(true)" />
+} @else if (route()) {
   <app-room />
 } @else {
   <app-home />
