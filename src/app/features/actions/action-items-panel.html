@@ -25,9 +25,6 @@
             @if (item.dueDate) {
               <span class="muted">Fällig: {{ item.dueDate }}</span>
             }
-            @if (item.sourceTopicTitle) {
-              <span class="muted">Thema: {{ item.sourceTopicTitle }}</span>
-            }
             @if (room.canEdit()) {
               <div class="row">
                 <button class="btn btn-small" type="button" [attr.aria-label]="'Maßnahme bearbeiten: ' + item.title" (click)="edit(item)">Bearbeiten</button>

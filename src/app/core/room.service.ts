@@ -5,16 +5,13 @@ import { IdentityService, RoomIdentity } from './identity.service';
 import { newId, newPassword } from './ids';
 import { PeerSyncProvider } from './peer-sync';
 import { TrysteroLink } from './trystero-link';
-import { ActionItem, Card, Group, Peer, Phase, RetroMeta, RoomSnapshot, TemplateDef, VoteMap } from './model';
+import { ActionItem, Card, Peer, Phase, RetroMeta, RoomSnapshot, TemplateDef } from './model';
 
 const PERSISTENCE_PREFIX = 'pixxio-retro-';
 
 interface YParts {
   meta: Y.Map<unknown>;
   cards: Y.Map<Card>;
-  groups: Y.Map<Group>;
-  votes: Y.Map<VoteMap>;
-  ready: Y.Map<Phase>;
   checkIn: Y.Map<number>;
   roti: Y.Map<number>;
   actionItems: Y.Map<ActionItem>;
@@ -54,7 +51,7 @@ export class RoomService {
     return !!id && (this.snapshot()?.moderators.includes(id) ?? false);
   });
   public readonly isClosed = computed(() => this.meta()?.closedAt != null);
-  public readonly canEdit = computed(() => !this.isClosed() && (this.isModerator() || !this.meta()?.locked));
+  public readonly canEdit = computed(() => !this.isClosed());
 
   constructor() {
     addEventListener('online', () => this.online.set(true));
@@ -126,33 +123,6 @@ export class RoomService {
 
   public deleteCard(id: string): void {
     this.transact((y) => y.cards.delete(id));
-  }
-
-  public putGroup(group: Group): void {
-    this.transact((y) => y.groups.set(group.id, group));
-  }
-
-  public updateGroup(id: string, patch: Partial<Group>): void {
-    this.transact((y) => {
-      const group = y.groups.get(id);
-      if (group) {
-        y.groups.set(id, { ...group, ...patch });
-      }
-    });
-  }
-
-  public deleteGroup(id: string): void {
-    this.transact((y) => y.groups.delete(id));
-  }
-
-  public setMyVotes(votes: VoteMap): void {
-    const voteId = this.voteId();
-    this.transact((y) => y.votes.set(voteId, votes));
-  }
-
-  public setReady(phase: Phase | null): void {
-    const id = this.selfId();
-    this.transact((y) => (phase ? y.ready.set(id, phase) : y.ready.delete(id)));
   }
 
   public setCheckIn(value: number): void {
@@ -246,10 +216,9 @@ export class RoomService {
           phase: 'lobby',
           settings: structuredClone(template.settings),
           columns: template.columns.map((column) => ({ ...column, id: newId() })),
-          focusTopicId: null,
           checkInRevealed: false,
+          cardsHidden: false,
           timer: { endsAt: null, pausedRemainingMs: null, durationMs: 0 },
-          locked: false,
           closedAt: null,
           createdAt: Date.now(),
           previousRetroTitle: null,
@@ -268,9 +237,6 @@ export class RoomService {
     return {
       meta: doc.getMap('meta'),
       cards: doc.getMap<Card>('cards'),
-      groups: doc.getMap<Group>('groups'),
-      votes: doc.getMap<VoteMap>('votes'),
-      ready: doc.getMap<Phase>('ready'),
       checkIn: doc.getMap<number>('checkIn'),
       roti: doc.getMap<number>('roti'),
       actionItems: doc.getMap<ActionItem>('actionItems'),
@@ -292,9 +258,6 @@ export class RoomService {
     this.snapshot.set({
       meta: y.meta.toJSON() as RetroMeta,
       cards: [...y.cards.values()].sort((a, b) => a.createdAt - b.createdAt),
-      groups: [...y.groups.values()].sort((a, b) => a.createdAt - b.createdAt),
-      votes: y.votes.toJSON(),
-      ready: y.ready.toJSON(),
       checkIn: y.checkIn.toJSON(),
       roti: y.roti.toJSON(),
       actionItems: [...y.actionItems.values()].sort((a, b) => a.createdAt - b.createdAt),

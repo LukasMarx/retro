@@ -1,6 +1,6 @@
 import { OptionalPhase, PHASES, Phase, RetroSettings } from './model';
 
-const OPTIONAL_PHASES: readonly Phase[] = ['checkin', 'review', 'group', 'vote'];
+const OPTIONAL_PHASES: readonly Phase[] = ['checkin', 'review'];
 
 export const isPhaseEnabled = (phase: Phase, settings: RetroSettings): boolean =>
   !OPTIONAL_PHASES.includes(phase) || settings.enabledPhases[phase as OptionalPhase];

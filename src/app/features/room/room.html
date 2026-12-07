@@ -86,16 +86,11 @@
       @case ('review') {
         <app-review />
       }
-      @case ('discuss') {
-        <app-discuss />
+      @case ('retro') {
+        <app-board />
       }
       @case ('close') {
         <app-close />
-      }
-      @default {
-        @if (boardPhase()) {
-          <app-board />
-        }
       }
     }
   </main>

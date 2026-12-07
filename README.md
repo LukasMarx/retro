@@ -2,6 +2,18 @@
 
 Ein Retrospektiven-Tool für Teams, das ohne Backend auskommt. Alle Teilnehmenden verbinden sich direkt per Peer-to-Peer (WebRTC) und synchronisieren den Raumzustand mit Yjs. Den Verbindungsaufbau vermittelt [Trystero](https://github.com/dmotz/trystero) über öffentliche Nostr-Relays. Einen eigenen Server braucht das Tool nicht.
 
+## Ablauf
+
+Die Moderation klickt durch fünf Schritte, alle sehen denselben:
+
+1. **Lobby:** Spalten, Timer und Schritte einstellen, Maßnahmen der letzten Retro importieren.
+2. **Stimmungsbild:** jede Person gibt eine Zahl von 1 bis 5, die Moderation deckt das Ergebnis auf.
+3. **Rückblick:** was ist von den Maßnahmen der letzten Retro offen, erledigt oder verworfen.
+4. **Retro:** ein Board mit „Lief gut“, „Lief schlecht“ und „Besser machen“, daneben die neuen Maßnahmen. Die Moderation kann die Karten jederzeit verdecken und wieder aufdecken. Verdeckt sieht jede Person nur ihre eigenen Karten, von den anderen weder Text noch Namen.
+5. **Abschluss:** Zusammenfassung, ROTI und Export.
+
+Stimmungsbild und Rückblick lassen sich in der Lobby abschalten. Für Stimmungsbild und Retro gibt es einen optionalen Timer.
+
 ## Wichtig zur Datenhaltung
 
 Die Daten liegen ausschließlich in den Browsern der Teilnehmenden. Es gibt keinen Server, der Retros speichert. Der Export (Markdown oder JSON) im Abschluss ist die einzige dauerhafte Kopie. Die JSON-Datei kann in der nächsten Retro in der Lobby importiert werden, damit offene Maßnahmen im Rückblick auftauchen.

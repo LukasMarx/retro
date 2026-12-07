@@ -8,7 +8,6 @@ const MINUTE_MS = 60_000;
 const SOUND_KEY = 'retro.timerSound';
 const BEEP_FREQUENCY_HZ = 880;
 const BEEP_SECONDS = 0.6;
-const PHASES_WITHOUT_READY: readonly Phase[] = ['lobby', 'close'];
 
 @Component({
   selector: 'app-phase-bar',
@@ -51,14 +50,6 @@ export class PhaseBarComponent {
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   });
 
-  protected readonly showReady = computed(() => !PHASES_WITHOUT_READY.includes(this.room.phase()) && !this.room.isClosed());
-  protected readonly selfReady = computed(() => this.room.snapshot()?.ready[this.room.selfId()] === this.room.phase());
-  protected readonly readyCount = computed(() => {
-    const ready = this.room.snapshot()?.ready ?? {};
-    const phase = this.room.phase();
-    return this.room.peers().filter((peer) => ready[peer.clientId] === phase).length;
-  });
-
   private beepedFor: number | null = null;
 
   constructor() {
@@ -84,7 +75,6 @@ export class PhaseBarComponent {
     const minutes = settings.timerMinutes[phase] ?? 0;
     this.room.setMeta({
       phase,
-      focusTopicId: null,
       timer: { endsAt: null, pausedRemainingMs: null, durationMs: minutes * MINUTE_MS },
     });
   }
@@ -135,14 +125,6 @@ export class PhaseBarComponent {
     } catch {
       return;
     }
-  }
-
-  protected toggleReady(): void {
-    this.room.setReady(this.selfReady() ? null : this.room.phase());
-  }
-
-  protected toggleLock(): void {
-    this.room.setMeta({ locked: !this.room.meta()?.locked });
   }
 
   private neighbour(step: 1 | -1): Phase | null {

@@ -1,37 +1,22 @@
 @if (room.meta(); as meta) {
-  @if (room.settings(); as settings) {
-    <section class="board">
-      @if (!room.canEdit()) {
-        <p class="notice" role="status">
-          {{ room.isClosed() ? 'Die Retro ist abgeschlossen.' : 'Die Moderation hat das Board gesperrt.' }} Änderungen sind gerade nicht möglich.
-        </p>
+  <div class="layout">
+    <section class="board" aria-label="Board">
+      @if (room.isClosed()) {
+        <p class="notice" role="status">Die Retro ist abgeschlossen. Änderungen sind nicht mehr möglich.</p>
       }
 
-      @if (typingHint()) {
-        <p class="notice" role="status" aria-live="polite">{{ typingHint() }}</p>
-      }
-
-      @if (room.isModerator() && unrevealedCount() > 0 && room.canEdit()) {
-        <div class="notice reveal-hint">
-          @if (room.phase() === 'reveal') {
-            <span>{{ unrevealedCount() }} Karten sind noch verdeckt.</span>
-          } @else {
-            <span>Es gibt noch {{ unrevealedCount() }} verdeckte Karten.</span>
-          }
-          <button class="btn btn-small" type="button" (click)="revealAll()">Alle aufdecken</button>
-        </div>
-      }
-
-      @if (room.phase() === 'vote') {
-        <div class="panel vote-bar">
-          <strong class="vote-remaining" aria-live="polite">Noch {{ remainingVotes() }} von {{ settings.votesPerPerson }} Stimmen</strong>
-          @if (!settings.allowMultiVote) {
-            <span class="muted">Pro Thema ist nur eine Stimme erlaubt.</span>
-          }
-          @if (room.isModerator()) {
-            <span class="muted">{{ votersDone() }} von {{ room.peers().length }} haben alle Stimmen vergeben</span>
+      @if (room.isModerator() && room.canEdit()) {
+        <div class="notice">
+          <span>{{ cardsHidden() ? 'Karten sind verdeckt. Alle sehen nur ihre eigenen.' : 'Alle sehen alle Karten.' }}</span>
+          <button class="btn btn-small" type="button" [attr.aria-pressed]="cardsHidden()" (click)="toggleHidden()">
+            {{ cardsHidden() ? 'Karten aufdecken' : 'Karten verdecken' }}
+          </button>
+          @if (typingHint()) {
+            <span class="muted" role="status" aria-live="polite">{{ typingHint() }}</span>
           }
         </div>
+      } @else if (cardsHidden()) {
+        <p class="notice" role="status">Die Karten sind verdeckt. Du siehst nur deine eigenen, bis die Moderation aufdeckt.</p>
       }
 
       <div class="columns" [class.drag-active]="dragCardId() !== null">
@@ -48,7 +33,7 @@
               <p class="muted column-prompt">{{ column.prompt }}</p>
             </header>
 
-            @if (composerOpen()) {
+            @if (room.canEdit()) {
               <form class="composer" (submit)="$event.preventDefault(); saveCard(column)">
                 <label class="visually-hidden" [for]="'composer-' + column.id">Neue Karte in {{ column.name }}</label>
                 <textarea
@@ -72,51 +57,17 @@
               </form>
             }
 
-            <div class="units">
-              @for (unit of unitsFor(column.id); track unit.key) {
-                @if (unit.kind === 'card') {
-                  <div class="unit">
-                    <ng-container [ngTemplateOutlet]="cardTpl" [ngTemplateOutletContext]="{ $implicit: unit.card, inGroup: false }" />
-                    @if (room.phase() === 'vote' && isVisible(unit.card)) {
-                      <ng-container
-                        [ngTemplateOutlet]="voteTpl"
-                        [ngTemplateOutletContext]="{ $implicit: unit.card.id, label: previewTitle(unit.card.text) }"
-                      />
-                    }
-                  </div>
-                } @else {
-                  <section
-                    class="group"
-                    [attr.aria-label]="'Gruppe ' + unit.group.title"
-                    (dragover)="onGroupDragOver($event, unit.group)"
-                    (drop)="dropOnGroup($event, unit.group)"
-                  >
-                    <header class="group-header">
-                      @if (canGroup()) {
-                        <input
-                          class="input group-title"
-                          aria-label="Gruppentitel"
-                          [maxLength]="maxGroupTitleLength"
-                          [value]="unit.group.title"
-                          (keydown.enter)="$any($event.target).blur()"
-                          (blur)="saveGroupTitle(unit.group, $event)"
-                        />
-                      } @else {
-                        <h3 class="group-title-text">{{ unit.group.title }}</h3>
-                      }
-                      <span class="muted">{{ unit.cards.length }} Karten</span>
-                    </header>
-                    @for (card of unit.cards; track card.id) {
-                      <ng-container [ngTemplateOutlet]="cardTpl" [ngTemplateOutletContext]="{ $implicit: card, inGroup: true }" />
-                    }
-                    @if (room.phase() === 'vote') {
-                      <ng-container
-                        [ngTemplateOutlet]="voteTpl"
-                        [ngTemplateOutletContext]="{ $implicit: unit.group.id, label: 'Gruppe ' + unit.group.title }"
-                      />
-                    }
-                  </section>
-                }
+            <div class="cards">
+              @for (card of cardsFor(column.id); track card.id) {
+                <app-board-card
+                  [card]="card"
+                  [color]="colorOf(card)"
+                  [columns]="meta.columns"
+                  [canMove]="canMoveCard(card)"
+                  (moveTo)="moveToColumn(card, $event)"
+                  (dragStarted)="startDrag(card)"
+                  (dragEnded)="endDrag()"
+                />
               } @empty {
                 <p class="muted empty">Noch keine Karten.</p>
               }
@@ -126,33 +77,13 @@
       </div>
     </section>
 
-    <ng-template #cardTpl let-card let-inGroup="inGroup">
-      <div class="card-wrap" (dragover)="onCardDragOver($event, card)" (drop)="dropOnCard($event, card)">
-        <app-board-card
-          [card]="card"
-          [color]="colorOf(card)"
-          [columns]="meta.columns"
-          [columnName]="columnNameOf(card)"
-          [targets]="groupTargets()"
-          [inGroup]="inGroup"
-          [canMove]="canMoveCard(card)"
-          [canGroup]="canGroup()"
-          [movable]="canMoveCard(card)"
-          (moveTo)="moveToColumn(card, $event)"
-          (groupWith)="groupWith(card, $event)"
-          (release)="releaseCard(card)"
-          (dragStarted)="startDrag(card)"
-          (dragEnded)="endDrag()"
-        />
-      </div>
-    </ng-template>
-
-    <ng-template #voteTpl let-id let-label="label">
-      <div class="vote" role="group" [attr.aria-label]="'Deine Stimmen für ' + label">
-        <button class="btn btn-small" type="button" [attr.aria-label]="'Eine Stimme entfernen: ' + label" [disabled]="!canRemoveVote(id)" (click)="changeVote(id, -1)">−</button>
-        <span class="vote-count"><span class="visually-hidden">Deine Stimmen: </span>{{ voteCount(id) }}</span>
-        <button class="btn btn-small" type="button" [attr.aria-label]="'Eine Stimme vergeben: ' + label" [disabled]="!canAddVote(id)" (click)="changeVote(id, 1)">+</button>
-      </div>
-    </ng-template>
-  }
+    <aside class="side" aria-label="Maßnahmen">
+      @if (room.canEdit()) {
+        <div class="panel">
+          <app-action-item-form />
+        </div>
+      }
+      <app-action-items-panel />
+    </aside>
+  </div>
 }

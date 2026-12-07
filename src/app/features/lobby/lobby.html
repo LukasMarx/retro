@@ -3,7 +3,7 @@
     <section class="panel intro">
       <h2>Lobby</h2>
       @if (readOnly()) {
-        <p class="muted">Die Moderation bereitet die Retro vor. Es geht los, sobald sie die nächste Phase startet.</p>
+        <p class="muted">Die Moderation bereitet die Retro vor. Es geht los, sobald sie den ersten Schritt startet.</p>
       } @else {
         <p class="muted">Teile den Link mit dem Team. Wer den Link hat, kann mitmachen. Starte die Retro über „Weiter“ oben rechts.</p>
         <label class="label" for="lobby-title">Titel</label>
@@ -42,27 +42,11 @@
       <fieldset [disabled]="readOnly()">
         <label class="check">
           <input type="checkbox" [checked]="s.anonymous" (change)="updateSettings({ anonymous: checked($event) })" />
-          Anonyme Karten
-        </label>
-        <label class="check">
-          <input type="checkbox" [checked]="s.allowMultiVote" (change)="updateSettings({ allowMultiVote: checked($event) })" />
-          Mehrere Stimmen auf ein Thema erlaubt
-        </label>
-        <label class="check">
-          <input type="checkbox" [checked]="s.groupingOpen" (change)="updateSettings({ groupingOpen: checked($event) })" />
-          Alle dürfen gruppieren
-        </label>
-        <label class="check">
-          <input type="checkbox" [checked]="s.lateCards" (change)="updateSettings({ lateCards: checked($event) })" />
-          Karten nach dem Aufdecken erlaubt
-        </label>
-        <label class="inline">
-          Stimmen pro Person
-          <input class="input number" type="number" min="1" max="10" [value]="s.votesPerPerson" (change)="setVotes(inputValue($event))" />
+          Karten ohne Namen
         </label>
       </fieldset>
 
-      <h4>Phasen</h4>
+      <h4>Schritte</h4>
       <fieldset [disabled]="readOnly()">
         @for (phase of optionalPhases; track phase) {
           <label class="check">
@@ -71,7 +55,7 @@
           </label>
         }
         @if (s.enabledPhases.checkin) {
-          <label class="label" for="lobby-checkin">Check-in-Frage</label>
+          <label class="label" for="lobby-checkin">Frage fürs Stimmungsbild</label>
           <input id="lobby-checkin" class="input" maxlength="140" [value]="s.checkInQuestion" (change)="updateSettings({ checkInQuestion: inputValue($event) })" />
         }
       </fieldset>

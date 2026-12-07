@@ -4,7 +4,6 @@ import { RoomService } from '../../core/room.service';
 import { BoardComponent } from '../board/board';
 import { CheckInComponent } from '../checkin/checkin';
 import { CloseComponent } from '../close/close';
-import { DiscussComponent } from '../discuss/discuss';
 import { LobbyComponent } from '../lobby/lobby';
 import { ReviewComponent } from '../review/review';
 import { PhaseBarComponent } from './phase-bar';
@@ -13,7 +12,7 @@ const COPY_FEEDBACK_MS = 2000;
 
 @Component({
   selector: 'app-room',
-  imports: [PhaseBarComponent, LobbyComponent, CheckInComponent, ReviewComponent, BoardComponent, DiscussComponent, CloseComponent],
+  imports: [PhaseBarComponent, LobbyComponent, CheckInComponent, ReviewComponent, BoardComponent, CloseComponent],
   templateUrl: './room.html',
   styleUrl: './room.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,7 +28,6 @@ export class RoomComponent {
 
   protected readonly otherPeerCount = computed(() => this.room.peers().filter((peer) => !peer.isSelf).length);
   protected readonly moderators = computed(() => this.room.snapshot()?.moderators ?? []);
-  protected readonly boardPhase = computed(() => ['collect', 'reveal', 'group', 'vote'].includes(this.room.phase()));
 
   protected saveName(): void {
     const name = this.nameDraft().trim();

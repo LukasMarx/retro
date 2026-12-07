@@ -1,18 +1,14 @@
-export const PHASES = ['lobby', 'checkin', 'review', 'collect', 'reveal', 'group', 'vote', 'discuss', 'close'] as const;
+export const PHASES = ['lobby', 'checkin', 'review', 'retro', 'close'] as const;
 
 export type Phase = (typeof PHASES)[number];
 
-export type OptionalPhase = 'checkin' | 'review' | 'group' | 'vote';
+export type OptionalPhase = 'checkin' | 'review';
 
 export const PHASE_LABELS: Record<Phase, string> = {
   lobby: 'Lobby',
-  checkin: 'Check-in',
-  review: 'Rückblick Maßnahmen',
-  collect: 'Sammeln',
-  reveal: 'Aufdecken',
-  group: 'Gruppieren',
-  vote: 'Abstimmen',
-  discuss: 'Diskutieren',
+  checkin: 'Stimmungsbild',
+  review: 'Rückblick',
+  retro: 'Retro',
   close: 'Abschluss',
 };
 
@@ -25,12 +21,8 @@ export interface ColumnDef {
 
 export interface RetroSettings {
   anonymous: boolean;
-  votesPerPerson: number;
-  allowMultiVote: boolean;
   enabledPhases: Record<OptionalPhase, boolean>;
   checkInQuestion: string;
-  groupingOpen: boolean;
-  lateCards: boolean;
   timerMinutes: Partial<Record<Phase, number>>;
 }
 
@@ -53,10 +45,9 @@ export interface RetroMeta {
   phase: Phase;
   settings: RetroSettings;
   columns: ColumnDef[];
-  focusTopicId: string | null;
   checkInRevealed: boolean;
+  cardsHidden: boolean;
   timer: TimerState;
-  locked: boolean;
   closedAt: number | null;
   createdAt: number;
   previousRetroTitle: string | null;
@@ -65,21 +56,9 @@ export interface RetroMeta {
 export interface Card {
   id: string;
   columnId: string;
-  groupId: string | null;
   text: string;
   authorName: string | null;
-  revealed: boolean;
   createdAt: number;
-  note: string;
-  discussedAt: number | null;
-}
-
-export interface Group {
-  id: string;
-  title: string;
-  createdAt: number;
-  note: string;
-  discussedAt: number | null;
 }
 
 export type ActionStatus = 'open' | 'in_progress' | 'done' | 'discarded';
@@ -101,20 +80,13 @@ export interface ActionItem {
   discardReason: string;
   openSinceRetros: number;
   linearUrl: string;
-  sourceTopicId: string | null;
-  sourceTopicTitle: string | null;
   createdAt: number;
   imported: boolean;
 }
 
-export type VoteMap = Record<string, number>;
-
 export interface RoomSnapshot {
   meta: RetroMeta;
   cards: Card[];
-  groups: Group[];
-  votes: Record<string, VoteMap>;
-  ready: Record<string, Phase>;
   checkIn: Record<string, number>;
   roti: Record<string, number>;
   actionItems: ActionItem[];
@@ -127,15 +99,4 @@ export interface Peer {
   color: string;
   typing: boolean;
   isSelf: boolean;
-}
-
-export interface Topic {
-  id: string;
-  kind: 'card' | 'group';
-  title: string;
-  cards: Card[];
-  votes: number;
-  note: string;
-  discussedAt: number | null;
-  createdAt: number;
 }

@@ -3,9 +3,7 @@ import { formatAverage } from '../../core/export-format';
 import { ExportService } from '../../core/export.service';
 import { ACTION_STATUS_LABELS } from '../../core/model';
 import { RoomService } from '../../core/room.service';
-import { topicsOf } from '../../core/topics';
 
-const TOP_TOPIC_COUNT = 5;
 const ROTI_SCALE = [1, 2, 3, 4, 5];
 const COPY_FEEDBACK_MS = 2000;
 
@@ -25,10 +23,6 @@ export class CloseComponent {
   protected readonly exported = signal(false);
 
   protected readonly actionItems = computed(() => this.room.snapshot()?.actionItems ?? []);
-  protected readonly topTopics = computed(() => {
-    const snapshot = this.room.snapshot();
-    return snapshot ? topicsOf(snapshot).slice(0, TOP_TOPIC_COUNT) : [];
-  });
   protected readonly participantCount = computed(() => this.room.peers().length);
   protected readonly checkInAverage = computed(() => formatAverage(Object.values(this.room.snapshot()?.checkIn ?? {})));
   protected readonly rotiValues = computed(() => Object.values(this.room.snapshot()?.roti ?? {}));

@@ -3,7 +3,7 @@
   [class.hidden-card]="!visible()"
   [class.dragging]="dragging()"
   [style.--accent]="color()"
-  [attr.draggable]="movable() && visible() && !editing() ? 'true' : null"
+  [attr.draggable]="canMove() && visible() && !editing() ? 'true' : null"
   (dragstart)="onDragStart($event)"
   (dragend)="onDragEnd()"
 >
@@ -31,13 +31,10 @@
   }
 
   <div class="meta">
-    @if (inGroup() && columnName()) {
-      <span class="tag">{{ columnName() }}</span>
+    @if (visible() && card().authorName) {
+      <span class="muted author">{{ card().authorName }}</span>
     }
-    @if (authorLabel()) {
-      <span class="muted author">{{ authorLabel() }}</span>
-    }
-    @if (visible() && own() && !card().revealed) {
+    @if (own() && cardsHidden()) {
       <span class="tag tag-hidden">verdeckt</span>
     }
   </div>
@@ -51,9 +48,6 @@
       </div>
     } @else {
       <div class="actions">
-        @if (showReveal()) {
-          <button class="btn btn-small" type="button" aria-label="Karte aufdecken" (click)="reveal()">Aufdecken</button>
-        }
         @if (showEdit()) {
           <button class="btn btn-ghost btn-small" type="button" aria-label="Karte bearbeiten" (click)="startEdit()">Bearbeiten</button>
         }
@@ -64,7 +58,7 @@
           <button
             class="btn btn-ghost btn-small"
             type="button"
-            aria-label="Karte verschieben oder gruppieren"
+            aria-label="Karte in eine andere Spalte verschieben"
             [attr.aria-expanded]="menuOpen()"
             (click)="toggleMenu()"
             (keydown.escape)="menuOpen.set(false)"
@@ -77,24 +71,8 @@
 
     @if (menuOpen()) {
       <div class="menu" role="group" aria-label="Karten-Aktionen" (keydown.escape)="menuOpen.set(false)">
-        @if (canMove()) {
-          @for (column of otherColumns(); track column.id) {
-            <button class="btn btn-small" type="button" (click)="chooseColumn(column.id)">Verschieben nach {{ column.name }}</button>
-          }
-        }
-        @if (canGroup()) {
-          @if (inGroup()) {
-            <button class="btn btn-small" type="button" (click)="chooseRelease()">Aus Gruppe lösen</button>
-          }
-          @if (availableTargets().length > 0) {
-            <label class="visually-hidden" [for]="'group-' + card().id">Gruppieren mit …</label>
-            <select class="select" [id]="'group-' + card().id" (change)="chooseTarget($event)">
-              <option value="">Gruppieren mit …</option>
-              @for (target of availableTargets(); track target.kind + target.id) {
-                <option [value]="target.kind + ':' + target.id">{{ target.label }}</option>
-              }
-            </select>
-          }
+        @for (column of otherColumns(); track column.id) {
+          <button class="btn btn-small" type="button" (click)="chooseColumn(column.id)">Verschieben nach {{ column.name }}</button>
         }
       </div>
     }

@@ -5,10 +5,9 @@ import { RoomService } from '../../core/room.service';
 import { ImportButtonComponent } from '../close/import-button';
 
 const MAX_COLUMNS = 6;
-const MAX_VOTES_PER_PERSON = 10;
 const NEW_COLUMN_COLOR = '#868e96';
-const OPTIONAL_PHASES: OptionalPhase[] = ['checkin', 'review', 'group', 'vote'];
-const TIMED_PHASES: Phase[] = ['checkin', 'collect', 'group', 'vote', 'discuss'];
+const OPTIONAL_PHASES: OptionalPhase[] = ['checkin', 'review'];
+const TIMED_PHASES: Phase[] = ['checkin', 'retro'];
 
 @Component({
   selector: 'app-lobby',
@@ -77,10 +76,6 @@ export class LobbyComponent {
     if (settings) {
       this.updateSettings({ timerMinutes: { ...settings.timerMinutes, [phase]: minutes } });
     }
-  }
-
-  protected setVotes(value: string): void {
-    this.updateSettings({ votesPerPerson: Math.min(MAX_VOTES_PER_PERSON, Math.max(1, Math.round(Number(value) || 1))) });
   }
 
   protected setTitle(value: string): void {

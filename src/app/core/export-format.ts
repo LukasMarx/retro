@@ -1,7 +1,6 @@
 import { ACTION_STATUS_LABELS, ActionItem, ColumnDef, RetroSettings, RoomSnapshot } from './model';
-import { topicsOf, voteTotals } from './topics';
 
-export const CURRENT_FORMAT_VERSION = 1;
+export const CURRENT_FORMAT_VERSION = 2;
 
 const IMPORTABLE_STATUSES: ActionItem['status'][] = ['open', 'in_progress'];
 const SCALE_VALUES = [1, 2, 3, 4, 5];
@@ -13,22 +12,9 @@ const UMLAUT_REPLACEMENTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'u
 export interface ExportedCard {
   id: string;
   columnId: string;
-  groupId: string | null;
   text: string;
   authorName: string | null;
   createdAt: number;
-  note: string;
-  discussedAt: number | null;
-  votes: number;
-}
-
-export interface ExportedGroup {
-  id: string;
-  title: string;
-  createdAt: number;
-  note: string;
-  discussedAt: number | null;
-  votes: number;
 }
 
 export interface RetroExport {
@@ -39,7 +25,6 @@ export interface RetroExport {
   columns: ColumnDef[];
   settings: RetroSettings;
   cards: ExportedCard[];
-  groups: ExportedGroup[];
   actionItems: ActionItem[];
   checkIn: number[];
   roti: number[];
@@ -71,7 +56,6 @@ export const exportFileName = (snapshot: RoomSnapshot, extension: 'md' | 'json',
 };
 
 export const toJson = (snapshot: RoomSnapshot, now = Date.now()): RetroExport => {
-  const totals = voteTotals(snapshot.votes);
   const anonymous = snapshot.meta.settings.anonymous;
   return {
     formatVersion: CURRENT_FORMAT_VERSION,
@@ -83,21 +67,9 @@ export const toJson = (snapshot: RoomSnapshot, now = Date.now()): RetroExport =>
     cards: snapshot.cards.map((card) => ({
       id: card.id,
       columnId: card.columnId,
-      groupId: card.groupId,
       text: card.text,
       authorName: anonymous ? null : card.authorName,
       createdAt: card.createdAt,
-      note: card.note,
-      discussedAt: card.discussedAt,
-      votes: totals[card.id] ?? 0,
-    })),
-    groups: snapshot.groups.map((group) => ({
-      id: group.id,
-      title: group.title,
-      createdAt: group.createdAt,
-      note: group.note,
-      discussedAt: group.discussedAt,
-      votes: totals[group.id] ?? 0,
     })),
     actionItems: snapshot.actionItems,
     checkIn: Object.values(snapshot.checkIn),
@@ -120,7 +92,6 @@ const actionItemMarkdown = (item: ActionItem): string => {
 export const toMarkdown = (snapshot: RoomSnapshot): string => {
   const { meta } = snapshot;
   const anonymous = meta.settings.anonymous;
-  const totals = voteTotals(snapshot.votes);
   const checkInValues = Object.values(snapshot.checkIn);
   const rotiValues = Object.values(snapshot.roti);
   const cardLine = (text: string, author: string | null): string =>
@@ -131,37 +102,24 @@ export const toMarkdown = (snapshot: RoomSnapshot): string => {
   out.push('## Maßnahmen', '');
   out.push(...(snapshot.actionItems.length ? snapshot.actionItems.map(actionItemMarkdown) : ['Keine Maßnahmen vereinbart.']), '');
 
-  out.push('## Themen', '');
-  const topics = topicsOf(snapshot);
-  if (!topics.length) {
-    out.push('Keine Themen.', '');
-  }
-  for (const topic of topics) {
-    out.push(`### ${topic.title} (${topic.votes} Stimmen)`, '');
-    if (topic.note) {
-      out.push(`Notiz: ${topic.note}`, '');
-    }
-    out.push(...topic.cards.map((card) => cardLine(card.text, card.authorName)), '');
-  }
-
-  out.push('## Alle Karten', '');
+  out.push('## Karten', '');
   for (const column of meta.columns) {
     out.push(`### ${column.name}`, '');
     const cards = snapshot.cards.filter((card) => card.columnId === column.id);
     out.push(
       ...(cards.length
-        ? cards.map((card) => cardLine(card.text, card.authorName).concat(totals[card.id] ? ` [${totals[card.id]} Stimmen]` : ''))
+        ? cards.map((card) => cardLine(card.text, card.authorName))
         : ['Keine Karten.']),
       '',
     );
   }
 
-  out.push('## Check-in', '');
+  out.push('## Stimmungsbild', '');
   if (checkInValues.length) {
     out.push(`Durchschnitt: ${formatAverage(checkInValues)} (${checkInValues.length} Antworten)`, '');
     out.push(...SCALE_VALUES.map((value) => `- ${value}: ${checkInValues.filter((entry) => entry === value).length}`), '');
   } else {
-    out.push('Kein Check-in.', '');
+    out.push('Kein Stimmungsbild.', '');
   }
 
   out.push('## ROTI', '');

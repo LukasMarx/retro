@@ -68,10 +68,10 @@ describe('PeerSyncProvider', () => {
     const b = peer('b');
     connect(a.link, b.link);
 
-    a.doc.getMap('meta').set('phase', 'collect');
+    a.doc.getMap('meta').set('phase', 'retro');
     b.doc.getMap('cards').set('c1', { text: 'live' });
 
-    expect(b.doc.getMap('meta').get('phase')).toBe('collect');
+    expect(b.doc.getMap('meta').get('phase')).toBe('retro');
     expect(a.doc.getMap('cards').get('c1')).toEqual({ text: 'live' });
   });
 

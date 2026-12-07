@@ -1,5 +1,5 @@
 <section class="review">
-  <h2>Rückblick Maßnahmen</h2>
+  <h2>Rückblick: Was ist vom letzten Mal offen?</h2>
   @if (previousTitle(); as title) {
     <p class="muted">Importiert aus: {{ title }}</p>
   }
@@ -7,7 +7,7 @@
   @if (items().length === 0) {
     <div class="panel empty">
       <p>Keine Maßnahmen aus der letzten Retro importiert.</p>
-      <p class="muted">Die Moderation kann diese Phase überspringen.</p>
+      <p class="muted">Die Moderation kann diesen Schritt überspringen.</p>
     </div>
   } @else {
     <ul class="summary" aria-label="Zusammenfassung nach Status">

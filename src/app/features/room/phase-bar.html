@@ -1,4 +1,4 @@
-<nav class="bar" aria-label="Phasen">
+<nav class="bar" aria-label="Ablauf">
   <ol class="steps">
     @for (phase of phases(); track phase) {
       <li class="step" [class.current]="phase === room.phase()" [attr.aria-current]="phase === room.phase() ? 'step' : null">
@@ -30,22 +30,10 @@
       {{ soundOn() ? '🔔' : '🔕' }}
     </button>
 
-    @if (showReady()) {
-      <span class="muted ready-count">{{ readyCount() }} von {{ room.peers().length }} fertig</span>
-      <button class="btn btn-small" type="button" [class.btn-primary]="selfReady()" [attr.aria-pressed]="selfReady()" (click)="toggleReady()">
-        {{ selfReady() ? 'Fertig ✓' : 'Ich bin fertig' }}
-      </button>
-    }
-
     @if (room.isModerator() && !room.isClosed()) {
-      @if (room.phase() !== 'lobby') {
-        <button class="btn btn-small btn-ghost" type="button" [attr.aria-pressed]="room.meta()?.locked" (click)="toggleLock()">
-          {{ room.meta()?.locked ? 'Entsperren' : 'Sperren' }}
-        </button>
-      }
       <button class="btn btn-small btn-ghost" type="button" [disabled]="!previous()" (click)="goTo(previous())">Zurück</button>
       <button class="btn btn-small btn-primary" type="button" [disabled]="!next()" (click)="goTo(next())">
-        {{ next() ? 'Weiter: ' + labels[next()!] : 'Letzte Phase' }}
+        {{ next() ? 'Weiter: ' + labels[next()!] : 'Letzter Schritt' }}
       </button>
     }
   </div>

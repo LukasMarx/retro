@@ -12,7 +12,7 @@
           <dd>{{ participantCount() }}</dd>
         </div>
         <div>
-          <dt>Check-in Durchschnitt</dt>
+          <dt>Stimmungsbild Durchschnitt</dt>
           <dd>{{ checkInAverage() }}</dd>
         </div>
         <div>
@@ -44,25 +44,6 @@
         </ul>
       } @else {
         <p class="muted">Keine Maßnahmen vereinbart.</p>
-      }
-    </section>
-
-    <section class="panel">
-      <h3>Top-Themen</h3>
-      @if (topTopics().length) {
-        <ol class="list">
-          @for (topic of topTopics(); track topic.id) {
-            <li>
-              <strong>{{ topic.title }}</strong>
-              <span class="status">{{ topic.votes }} {{ topic.votes === 1 ? 'Stimme' : 'Stimmen' }}</span>
-              @if (topic.note) {
-                <span class="muted">{{ topic.note }}</span>
-              }
-            </li>
-          }
-        </ol>
-      } @else {
-        <p class="muted">Keine Themen.</p>
       }
     </section>
 

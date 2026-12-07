@@ -12,8 +12,6 @@ const action = (id: string, status: ActionItem['status'], openSinceRetros = 0): 
   discardReason: 'alt',
   openSinceRetros,
   linearUrl: '',
-  sourceTopicId: null,
-  sourceTopicTitle: null,
   createdAt: 1,
   imported: false,
 });
@@ -24,21 +22,17 @@ const snapshot = (anonymous = false): RoomSnapshot => ({
     phase: 'close',
     settings: { ...DEFAULT_SETTINGS, anonymous },
     columns: [{ id: 'c1', name: 'Gut', prompt: '', color: '#000' }],
-    focusTopicId: null,
     checkInRevealed: true,
+    cardsHidden: false,
     timer: { endsAt: null, pausedRemainingMs: null, durationMs: 0 },
-    locked: false,
     closedAt: null,
     createdAt: Date.UTC(2026, 10, 26, 12),
     previousRetroTitle: null,
   },
   cards: [
-    { id: 'k1', columnId: 'c1', groupId: null, text: 'Deployments sind schneller', authorName: 'Birgit', revealed: true, createdAt: 1, note: '', discussedAt: null },
-    { id: 'k2', columnId: 'c1', groupId: null, text: 'Weniger Meetings', authorName: 'Chris', revealed: true, createdAt: 2, note: '', discussedAt: null },
+    { id: 'k1', columnId: 'c1', text: 'Deployments sind schneller', authorName: 'Birgit', createdAt: 1 },
+    { id: 'k2', columnId: 'c1', text: 'Weniger Meetings', authorName: 'Chris', createdAt: 2 },
   ],
-  groups: [],
-  votes: { 'voter-secret': { k1: 3, k2: 1 } },
-  ready: {},
   checkIn: { 'voter-secret': 4 },
   roti: { 'voter-secret': 5 },
   actionItems: [action('a1', 'open'), action('a2', 'in_progress', 2), action('a3', 'done'), action('a4', 'discarded')],
@@ -84,11 +78,21 @@ describe('export', () => {
     expect(toMarkdown(snapshot())).toContain('Birgit');
   });
 
-  it('renders action items and the top topic in markdown', () => {
+  it('renders action items and the cards per column in markdown', () => {
     const markdown = toMarkdown(snapshot());
     expect(markdown).toContain('Maßnahme a1');
-    expect(markdown).toContain('### Deployments sind schneller (3 Stimmen)');
+    expect(markdown).toContain('### Gut');
+    expect(markdown).toContain('- Deployments sind schneller (Birgit)');
     expect(markdown.indexOf('Deployments')).toBeLessThan(markdown.indexOf('Weniger Meetings'));
+  });
+
+  it('still imports action items from format version 1', () => {
+    const legacy = { formatVersion: 1, title: 'Alt', actionItems: [{ ...action('a9', 'open'), sourceTopicId: 't1', sourceTopicTitle: 'Thema' }] };
+    const result = parseImport(JSON.stringify(legacy));
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.items.map((item) => item.id)).toEqual(['a9']);
+    }
   });
 
   it('builds a slugged file name', () => {

@@ -1,16 +1,10 @@
 import { RetroSettings, TemplateDef } from './model';
 
-const DEFAULT_VOTES_PER_PERSON = 3;
-
 export const DEFAULT_SETTINGS: RetroSettings = {
   anonymous: false,
-  votesPerPerson: DEFAULT_VOTES_PER_PERSON,
-  allowMultiVote: true,
-  enabledPhases: { checkin: true, review: true, group: true, vote: true },
+  enabledPhases: { checkin: true, review: true },
   checkInQuestion: 'Wie geht es dir mit dem letzten Sprint? (1 = schlecht, 5 = super)',
-  groupingOpen: true,
-  lateCards: false,
-  timerMinutes: { checkin: 2, collect: 7, group: 5, vote: 3, discuss: 5 },
+  timerMinutes: { checkin: 2, retro: 7 },
 };
 
 const settings = (overrides: Partial<RetroSettings> = {}): RetroSettings => ({
@@ -22,6 +16,17 @@ const settings = (overrides: Partial<RetroSettings> = {}): RetroSettings => ({
 
 export const TEMPLATES: TemplateDef[] = [
   {
+    id: 'good-bad-better',
+    name: 'Gut, Schlecht, Besser machen',
+    description: 'Unsere Standard-Retro',
+    columns: [
+      { name: 'Lief gut', prompt: 'Was lief gut?', color: '#2f9e44' },
+      { name: 'Lief schlecht', prompt: 'Was lief schlecht?', color: '#e03131' },
+      { name: 'Besser machen', prompt: 'Was können wir besser machen?', color: '#1971c2' },
+    ],
+    settings: settings(),
+  },
+  {
     id: 'start-stop-continue',
     name: 'Start, Stop, Continue',
     description: 'Standard-Sprint-Retro',
@@ -29,18 +34,6 @@ export const TEMPLATES: TemplateDef[] = [
       { name: 'Anfangen', prompt: 'Was sollten wir anfangen?', color: '#2f9e44' },
       { name: 'Aufhören', prompt: 'Womit sollten wir aufhören?', color: '#e03131' },
       { name: 'Beibehalten', prompt: 'Was sollten wir beibehalten?', color: '#1971c2' },
-    ],
-    settings: settings(),
-  },
-  {
-    id: 'went-well',
-    name: 'Lief gut, Lief schlecht, Ideen',
-    description: 'Einstieg für neue Teams',
-    columns: [
-      { name: 'Lief gut', prompt: 'Was lief gut?', color: '#2f9e44' },
-      { name: 'Lief schlecht', prompt: 'Was lief schlecht?', color: '#e03131' },
-      { name: 'Ideen', prompt: 'Was könnten wir ausprobieren?', color: '#f08c00' },
-      { name: 'Danke', prompt: 'Wem möchtest du danken?', color: '#9c36b5' },
     ],
     settings: settings(),
   },
@@ -97,6 +90,6 @@ export const TEMPLATES: TemplateDef[] = [
     name: 'Lean Coffee',
     description: 'Offene Runde ohne festes Thema',
     columns: [{ name: 'Themen', prompt: 'Worüber möchtest du sprechen?', color: '#1971c2' }],
-    settings: settings({ enabledPhases: { checkin: false, review: true, group: false, vote: true } }),
+    settings: settings({ enabledPhases: { checkin: false, review: true } }),
   },
 ];

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal, WritableSignal } from '@angular/core';
-import { ActionItem, Topic } from '../../core/model';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { ActionItem } from '../../core/model';
 import { newId } from '../../core/ids';
 import { RoomService } from '../../core/room.service';
 
@@ -15,8 +15,6 @@ const ALLOWED_URL_PROTOCOLS = ['http:', 'https:'];
 })
 export class ActionItemFormComponent {
   private readonly room = inject(RoomService);
-
-  public readonly topic = input.required<Topic>();
 
   protected readonly maxTitleLength = MAX_TITLE_LENGTH;
   protected readonly teamOwner = TEAM_OWNER;
@@ -52,7 +50,6 @@ export class ActionItemFormComponent {
     if (!this.canEdit() || !this.titleValid() || !this.ownerValid() || !this.urlValid()) {
       return;
     }
-    const topic = this.topic();
     const item: ActionItem = {
       id: newId(),
       title: this.title().trim(),
@@ -63,8 +60,6 @@ export class ActionItemFormComponent {
       discardReason: '',
       openSinceRetros: 0,
       linearUrl: this.linearUrl().trim(),
-      sourceTopicId: topic.id,
-      sourceTopicTitle: topic.title,
       createdAt: Date.now(),
       imported: false,
     };
