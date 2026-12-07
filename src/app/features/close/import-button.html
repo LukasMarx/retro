@@ -1,6 +1,6 @@
 <div class="import">
   <input id="import-file" class="visually-hidden" type="file" accept=".json,application/json" (change)="onFile($event)" />
-  <label class="btn" for="import-file">Maßnahmen aus JSON importieren</label>
+  <label class="btn" for="import-file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9" /><path d="m7 14 5-5 5 5" /><path d="M5 3h14" /></svg>Maßnahmen aus JSON importieren</label>
   @if (hasMessage()) {
     <p class="message" [class.error]="failed()" [attr.role]="failed() ? 'alert' : 'status'">{{ message() }}</p>
   }

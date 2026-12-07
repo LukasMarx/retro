@@ -28,7 +28,10 @@
         [attr.aria-describedby]="submitted() && !ownerValid() ? 'ai-owner-error' : null"
         (input)="bind(owner, $event)"
       />
-      <button class="btn btn-small" type="button" (click)="owner.set(teamOwner)">{{ teamOwner }}</button>
+      <button class="btn btn-small team" type="button" (click)="owner.set(teamOwner)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8" /><path d="M18.5 14a6.5 6.5 0 0 1 3 6" /></svg>
+        {{ teamOwner }}
+      </button>
     </div>
     @if (submitted() && !ownerValid()) {
       <p class="error" id="ai-owner-error">Bitte eine verantwortliche Person angeben.</p>
@@ -62,5 +65,5 @@
     }
   </div>
 
-  <button class="btn btn-primary" type="submit" [disabled]="!canEdit()">{{ isModerator() ? 'Maßnahme anlegen' : 'Maßnahme vorschlagen' }}</button>
+  <button class="btn btn-primary submit" type="submit" [disabled]="!canEdit()">{{ isModerator() ? 'Maßnahme anlegen' : 'Maßnahme vorschlagen' }}</button>
 </form>

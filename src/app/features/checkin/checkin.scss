@@ -1,32 +1,54 @@
 :host {
   display: block;
-  max-width: 640px;
+  max-width: 620px;
   margin: 0 auto;
-  padding: var(--space-4);
+}
+
+.checkin {
+  padding: var(--space-6);
+
+  @media (max-width: 639px) {
+    padding: var(--space-5);
+  }
+
+  h2 {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
 }
 
 .question {
-  font-size: var(--font-size-l);
-  margin: var(--space-3) 0 var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.017em;
+  text-wrap: balance;
 }
 
 .scale {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: var(--space-2);
 }
 
 .scale-option {
-  flex: 1;
   cursor: pointer;
 
   &.disabled {
     cursor: not-allowed;
-    opacity: 0.6;
   }
 
   &:has(input:focus-visible) .scale-value {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  &:hover:not(.disabled):not(.selected) .scale-value {
+    border-color: color-mix(in srgb, var(--color-text) 30%, var(--color-border-strong));
+    transform: translateY(-1px);
   }
 }
 
@@ -34,67 +56,126 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-m);
+  aspect-ratio: 1.25;
+  max-height: 80px;
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-l);
   background: var(--color-surface);
-  font-size: var(--font-size-xl);
+  box-shadow: var(--shadow-card);
+  font-size: var(--font-size-2xl);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.disabled:not(.selected) .scale-value {
+  border-color: var(--color-border);
+  color: var(--color-text-disabled);
+  box-shadow: none;
 }
 
 .selected .scale-value {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-primary-contrast);
+  box-shadow: 0 6px 16px -6px rgb(58 69 209 / 55%);
 }
 
+.mine {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-s);
+}
 
 .progress {
-  margin: var(--space-4) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
   font-weight: 600;
 }
 
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .result {
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+
+  h3 {
+    margin-bottom: var(--space-3);
+  }
 }
 
 .bars {
-  list-style: none;
+  display: grid;
+  gap: 10px;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-2);
+  list-style: none;
 }
 
 .bar-row {
   display: grid;
-  grid-template-columns: 24px 1fr 80px;
+  grid-template-columns: 20px 1fr 76px;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-label {
+  font-weight: 600;
 }
 
 .bar-track {
-  height: 16px;
-  border-radius: var(--radius-s);
-  background: var(--color-surface-muted);
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
   overflow: hidden;
 }
 
 .bar-fill {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: var(--color-primary);
+  transition: width 400ms var(--ease);
 }
 
 .bar-count {
+  color: var(--color-text-muted);
   font-size: var(--font-size-s);
   text-align: right;
 }
 
 .average {
+  margin-top: var(--space-4);
   font-size: var(--font-size-l);
+
+  strong {
+    font-size: var(--font-size-2xl);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
 }
 
 .moderation {
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }

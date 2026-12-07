@@ -3,39 +3,77 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: 10px;
+  padding: 12px 14px;
   border: 1px solid var(--color-border);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-l);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+  transition:
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    opacity var(--duration) var(--ease);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-soft);
+  }
 
   &[draggable='true'] {
     cursor: grab;
   }
 
   &.dragging {
-    opacity: 0.5;
+    opacity: 0.45;
   }
 
   &.hidden-card {
-    background: repeating-linear-gradient(135deg, var(--color-surface-muted), var(--color-surface-muted) 8px, var(--color-surface) 8px, var(--color-surface) 16px);
+    gap: var(--space-2);
+    background: color-mix(in srgb, var(--accent) 3%, var(--color-surface));
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--accent) 22%, var(--color-border-strong));
+    box-shadow: none;
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: 7px;
+  padding-top: 4px;
+
+  i {
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--color-surface-sunken));
+
+    &:last-child {
+      width: 58%;
+    }
   }
 }
 
 .text {
-  margin: 0;
+  font-size: var(--font-size-card);
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .placeholder {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-text-muted);
-  font-style: italic;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+
+  .icon {
+    width: 13px;
+    height: 13px;
+  }
 }
 
 .meta {
@@ -43,23 +81,43 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
 
   &:empty {
     display: none;
   }
 }
 
-.tag {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-s);
-  font-size: var(--font-size-s);
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
 
-  &.tag-hidden {
-    border-color: var(--color-warning);
-    color: var(--color-warning);
-    font-weight: 600;
+.author-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tag-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  height: 20px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-soft-text);
+  font-weight: 600;
+
+  .icon {
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -67,12 +125,61 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
+  font-size: var(--font-size-s);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.tools {
+  margin: 0 -6px -4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+
+  .btn {
+    min-height: 26px;
+    padding: 0 6px;
+    gap: 4px;
+    font-size: var(--font-size-xs);
+
+    .icon {
+      width: 13px;
+      height: 13px;
+    }
+  }
+
+  @media (hover: hover) {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    translate: 0 2px;
+    pointer-events: none;
+    transition:
+      opacity var(--duration) var(--ease),
+      translate var(--duration) var(--ease);
+
+    .card:hover &,
+    .card:focus-within & {
+      opacity: 1;
+      translate: 0 0;
+      pointer-events: auto;
+    }
+  }
 }
 
 .counter {
   margin-left: auto;
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .menu {

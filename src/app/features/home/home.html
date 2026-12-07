@@ -1,15 +1,27 @@
 <main class="home">
-  <h1>Retro</h1>
-  <p class="muted">Neue Retro anlegen und den Link mit dem Team teilen. Kein Account nötig, nichts wird auf einem Server gespeichert.</p>
+  <div class="hero">
+    <span class="mark" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg>
+    </span>
+    <h1>Retro</h1>
+    <p class="muted lead">Neue Retro anlegen und den Link mit dem Team teilen. Kein Account nötig, nichts wird auf einem Server gespeichert.</p>
+    <div class="preview" aria-hidden="true">
+      <div class="lane" style="--c: var(--color-sample-1)"><b></b><i></i><i></i><i></i></div>
+      <div class="lane" style="--c: var(--color-sample-2)"><b></b><i></i><i></i></div>
+      <div class="lane" style="--c: var(--color-sample-3)"><b></b><i></i><i></i><i></i></div>
+    </div>
+  </div>
 
   <form class="panel form" (ngSubmit)="create()">
-    <div>
-      <label class="label" for="home-name">Dein Name</label>
-      <input id="home-name" class="input" name="name" required maxlength="40" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-    </div>
-    <div>
-      <label class="label" for="home-title">Titel</label>
-      <input id="home-title" class="input" name="title" maxlength="80" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+    <div class="fields">
+      <div>
+        <label class="label" for="home-name">Dein Name</label>
+        <input id="home-name" class="input" name="name" required maxlength="40" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </div>
+      <div>
+        <label class="label" for="home-title">Titel</label>
+        <input id="home-title" class="input" name="title" maxlength="80" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+      </div>
     </div>
     <fieldset class="templates">
       <legend class="label">Vorlage</legend>
@@ -18,9 +30,14 @@
           <input type="radio" name="template" [value]="template.id" [checked]="templateId() === template.id" (change)="templateId.set(template.id)" />
           <span class="template-name">{{ template.name }}</span>
           <span class="muted template-columns">{{ template.description }} · {{ template.columns.length }} Spalten</span>
+          <span class="swatches" aria-hidden="true">
+            @for (column of template.columns; track $index) {
+              <i [style.background]="column.color"></i>
+            }
+          </span>
         </label>
       }
     </fieldset>
-    <button class="btn btn-primary" type="submit" [disabled]="!name().trim()">Retro anlegen</button>
+    <button class="btn btn-primary submit" type="submit" [disabled]="!name().trim()">Retro anlegen</button>
   </form>
 </main>

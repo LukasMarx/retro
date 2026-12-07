@@ -1,40 +1,61 @@
 <nav class="bar" aria-label="Ablauf">
   <ol class="steps">
-    @for (phase of phases(); track phase) {
-      <li class="step" [class.current]="phase === room.phase()" [attr.aria-current]="phase === room.phase() ? 'step' : null">
+    @for (phase of phases(); track phase; let i = $index) {
+      <li class="step" [class.current]="phase === room.phase()" [class.done]="i < phases().indexOf(room.phase())" [attr.aria-current]="phase === room.phase() ? 'step' : null">
         {{ labels[phase] }}
       </li>
     }
   </ol>
 
   <div class="controls">
-    @if (timer(); as t) {
-      @if (t.durationMs || running() || paused()) {
-        <span class="timer" [class.expired]="expired()" [class.running]="running()" role="timer" aria-live="off">
-          {{ expired() ? 'Zeit um' : remainingLabel() }}
-        </span>
+    <div class="timer-group">
+      @if (timer(); as t) {
+        @if (t.durationMs || running() || paused()) {
+          <span class="timer" [class.expired]="expired()" [class.running]="running()" role="timer" aria-live="off">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2" /><path d="M10 2h4" /></svg>
+            {{ expired() ? 'Zeit um' : remainingLabel() }}
+          </span>
+        }
+        @if (room.isModerator() && !room.isClosed() && room.phase() !== 'lobby') {
+          @if (running()) {
+            <button class="btn btn-small" type="button" (click)="pause()">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14" /><path d="M15 5v14" /></svg>
+              Pause
+            </button>
+          } @else {
+            <button class="btn btn-small" type="button" (click)="start()">
+              <svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" /></svg>
+              {{ paused() ? 'Weiter' : 'Timer starten' }}
+            </button>
+          }
+          <button class="btn btn-small btn-ghost" type="button" (click)="addMinute()">+1 Min</button>
+          @if (running() || paused()) {
+            <button class="btn btn-small btn-ghost" type="button" (click)="resetTimer()">Zurücksetzen</button>
+          }
+        }
       }
-      @if (room.isModerator() && !room.isClosed() && room.phase() !== 'lobby') {
-        @if (running()) {
-          <button class="btn btn-small" type="button" (click)="pause()">Pause</button>
+      <button class="btn btn-small btn-ghost btn-icon" type="button" [attr.aria-pressed]="soundOn()" (click)="toggleSound()" [title]="soundOn() ? 'Ton aus' : 'Ton an'">
+        @if (soundOn()) {
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
         } @else {
-          <button class="btn btn-small" type="button" (click)="start()">{{ paused() ? 'Weiter' : 'Timer starten' }}</button>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" /><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /><path d="m2 2 20 20" /></svg>
         }
-        <button class="btn btn-small btn-ghost" type="button" (click)="addMinute()">+1 Min</button>
-        @if (running() || paused()) {
-          <button class="btn btn-small btn-ghost" type="button" (click)="resetTimer()">Zurücksetzen</button>
-        }
-      }
-    }
-    <button class="btn btn-small btn-ghost" type="button" [attr.aria-pressed]="soundOn()" (click)="toggleSound()" [title]="soundOn() ? 'Ton aus' : 'Ton an'">
-      {{ soundOn() ? '🔔' : '🔕' }}
-    </button>
+      </button>
+    </div>
 
     @if (room.isModerator() && !room.isClosed()) {
-      <button class="btn btn-small btn-ghost" type="button" [disabled]="!previous()" (click)="goTo(previous())">Zurück</button>
-      <button class="btn btn-small btn-primary" type="button" [disabled]="!next()" (click)="goTo(next())">
-        {{ next() ? 'Weiter: ' + labels[next()!] : 'Letzter Schritt' }}
-      </button>
+      <div class="nav">
+        <button class="btn btn-small btn-ghost" type="button" [disabled]="!previous()" (click)="goTo(previous())">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></svg>
+          Zurück
+        </button>
+        <button class="btn btn-small btn-primary" type="button" [disabled]="!next()" (click)="goTo(next())">
+          {{ next() ? 'Weiter: ' + labels[next()!] : 'Letzter Schritt' }}
+          @if (next()) {
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+          }
+        </button>
+      </div>
     }
   </div>
 </nav>

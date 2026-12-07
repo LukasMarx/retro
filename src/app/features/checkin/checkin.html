@@ -20,11 +20,14 @@
   </div>
 
   @if (myAnswer() !== null) {
-    <p class="muted">Deine Antwort: <strong>{{ myAnswer() }}</strong>@if (!revealed()) { (kann bis zum Aufdecken geändert werden) }</p>
+    <p class="muted mine">Deine Antwort: <strong>{{ myAnswer() }}</strong>@if (!revealed()) { (kann bis zum Aufdecken geändert werden) }</p>
   }
 
   @if (!revealed()) {
-    <p class="progress" aria-live="polite">{{ answeredCount() }} von {{ peerCount() }} haben geantwortet</p>
+    <p class="progress" aria-live="polite">
+      <span class="progress-dot" aria-hidden="true"></span>
+      {{ answeredCount() }} von {{ peerCount() }} haben geantwortet
+    </p>
   } @else {
     <div class="result">
       <h3>Ergebnis</h3>
@@ -44,9 +47,15 @@
   @if (room.isModerator()) {
     <div class="moderation">
       @if (!revealed()) {
-        <button class="btn btn-primary" type="button" (click)="setRevealed(true)">Aufdecken</button>
+        <button class="btn btn-primary" type="button" (click)="setRevealed(true)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+          Aufdecken
+        </button>
       } @else {
-        <button class="btn" type="button" (click)="setRevealed(false)">Wieder verdecken</button>
+        <button class="btn" type="button" (click)="setRevealed(false)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2" /><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m2 2 20 20" /></svg>
+          Wieder verdecken
+        </button>
       }
     </div>
   }

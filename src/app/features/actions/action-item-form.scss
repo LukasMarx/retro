@@ -4,16 +4,34 @@
 
 .form {
   display: grid;
-  gap: var(--space-3);
+  gap: 14px;
 
   h3 {
-    margin: 0;
+    font-size: 15px;
   }
 }
 
 .field {
   display: grid;
-  gap: var(--space-1);
+
+  .label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .input,
+  .textarea {
+    font-size: var(--font-size-s);
+  }
+
+  .input {
+    min-height: 34px;
+    padding-block: 6px;
+  }
+
+  .textarea {
+    min-height: 56px;
+  }
 }
 
 .owner-row {
@@ -24,10 +42,19 @@
     flex: 1;
     min-width: 0;
   }
+
+  .team {
+    min-height: 34px;
+  }
 }
 
 .error {
-  margin: 0;
+  margin-top: 6px;
   color: var(--color-danger);
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--space-1);
 }

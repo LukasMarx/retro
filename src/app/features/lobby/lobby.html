@@ -1,85 +1,102 @@
 @if (settings(); as s) {
   <div class="lobby">
-    <section class="panel intro">
-      <h2>Lobby</h2>
-      @if (readOnly()) {
-        <p class="muted">Die Moderation bereitet die Retro vor. Es geht los, sobald sie den ersten Schritt startet.</p>
-      } @else {
-        <p class="muted">Teile den Link mit dem Team. Wer den Link hat, kann mitmachen. Starte die Retro über „Weiter“ oben rechts.</p>
-        <label class="label" for="lobby-title">Titel</label>
-        <input id="lobby-title" class="input" maxlength="80" [value]="room.meta()?.title" (change)="setTitle(inputValue($event))" />
-      }
-    </section>
-
-    <section class="panel">
-      <h3>Spalten</h3>
-      <ul class="columns">
-        @for (column of columns(); track column.id; let i = $index, first = $first, last = $last) {
-          <li class="column" [style.border-left-color]="column.color">
-            @if (readOnly()) {
-              <strong>{{ column.name }}</strong>
-              <span class="muted">{{ column.prompt }}</span>
-            } @else {
-              <input class="input" aria-label="Spaltenname" maxlength="40" [value]="column.name" (change)="updateColumn(column.id, { name: inputValue($event) })" />
-              <input class="input" aria-label="Leitfrage" maxlength="120" placeholder="Leitfrage" [value]="column.prompt" (change)="updateColumn(column.id, { prompt: inputValue($event) })" />
-              <div class="column-actions">
-                <input type="color" aria-label="Farbe" [value]="column.color" (change)="updateColumn(column.id, { color: inputValue($event) })" />
-                <button class="btn btn-ghost btn-small" type="button" aria-label="Nach oben" [disabled]="first" (click)="moveColumn(i, -1)">↑</button>
-                <button class="btn btn-ghost btn-small" type="button" aria-label="Nach unten" [disabled]="last" (click)="moveColumn(i, 1)">↓</button>
-                <button class="btn btn-ghost btn-small" type="button" aria-label="Spalte entfernen" [disabled]="columns().length === 1" (click)="removeColumn(column.id)">✕</button>
-              </div>
-            }
-          </li>
+    <div class="col-main">
+      <section class="panel intro">
+        <h2>Lobby</h2>
+        @if (readOnly()) {
+          <p class="muted">Die Moderation bereitet die Retro vor. Es geht los, sobald sie den ersten Schritt startet.</p>
+        } @else {
+          <p class="muted">Teile den Link mit dem Team. Wer den Link hat, kann mitmachen. Starte die Retro über „Weiter“ oben rechts.</p>
+          <div class="title-field">
+            <label class="label" for="lobby-title">Titel</label>
+            <input id="lobby-title" class="input" maxlength="80" [value]="room.meta()?.title" (change)="setTitle(inputValue($event))" />
+          </div>
         }
-      </ul>
-      @if (!readOnly()) {
-        <button class="btn btn-small" type="button" [disabled]="columns().length >= maxColumns" (click)="addColumn()">Spalte hinzufügen</button>
-      }
-    </section>
-
-    <section class="panel settings">
-      <h3>Einstellungen</h3>
-      <fieldset [disabled]="readOnly()">
-        <label class="check">
-          <input type="checkbox" [checked]="s.anonymous" (change)="updateSettings({ anonymous: checked($event) })" />
-          Karten ohne Namen
-        </label>
-      </fieldset>
-
-      <h4>Schritte</h4>
-      <fieldset [disabled]="readOnly()">
-        @for (phase of optionalPhases; track phase) {
-          <label class="check">
-            <input type="checkbox" [checked]="s.enabledPhases[phase]" (change)="togglePhase(phase, checked($event))" />
-            {{ labels[phase] }}
-          </label>
-        }
-        @if (s.enabledPhases.checkin) {
-          <label class="label" for="lobby-checkin">Frage fürs Stimmungsbild</label>
-          <input id="lobby-checkin" class="input" maxlength="140" [value]="s.checkInQuestion" (change)="updateSettings({ checkInQuestion: inputValue($event) })" />
-        }
-      </fieldset>
-
-      <h4>Timer in Minuten</h4>
-      <fieldset class="timers" [disabled]="readOnly()">
-        @for (phase of timedPhases; track phase) {
-          <label class="inline">
-            {{ labels[phase] }}
-            <input class="input number" type="number" min="0" max="60" [value]="s.timerMinutes[phase] ?? 0" (change)="setTimerMinutes(phase, inputValue($event))" />
-          </label>
-        }
-      </fieldset>
-    </section>
-
-    @if (!readOnly()) {
-      <section class="panel">
-        <h3>Maßnahmen der letzten Retro</h3>
-        <p class="muted">Lade den JSON-Export der letzten Retro, um offene Maßnahmen im Rückblick zu besprechen.</p>
-        @if (importedCount()) {
-          <p>{{ importedCount() }} Maßnahmen importiert.</p>
-        }
-        <app-import-button />
       </section>
-    }
+
+      <section class="panel">
+        <h3>Spalten</h3>
+        <ul class="columns">
+          @for (column of columns(); track column.id; let i = $index, first = $first, last = $last) {
+            <li class="column" [class.readonly]="readOnly()" [style.border-left-color]="column.color">
+              @if (readOnly()) {
+                <strong>{{ column.name }}</strong>
+                <span class="muted">{{ column.prompt }}</span>
+              } @else {
+                <input class="input" aria-label="Spaltenname" maxlength="40" [value]="column.name" (change)="updateColumn(column.id, { name: inputValue($event) })" />
+                <input class="input" aria-label="Leitfrage" maxlength="120" placeholder="Leitfrage" [value]="column.prompt" (change)="updateColumn(column.id, { prompt: inputValue($event) })" />
+                <div class="column-actions">
+                  <input type="color" aria-label="Farbe" [value]="column.color" (change)="updateColumn(column.id, { color: inputValue($event) })" />
+                  <button class="btn btn-ghost btn-small btn-icon" type="button" aria-label="Nach oben" [disabled]="first" (click)="moveColumn(i, -1)">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></svg>
+                  </button>
+                  <button class="btn btn-ghost btn-small btn-icon" type="button" aria-label="Nach unten" [disabled]="last" (click)="moveColumn(i, 1)">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="m18 13-6 6-6-6" /></svg>
+                  </button>
+                  <button class="btn btn-ghost btn-small btn-icon remove" type="button" aria-label="Spalte entfernen" [disabled]="columns().length === 1" (click)="removeColumn(column.id)">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        @if (!readOnly()) {
+          <button class="btn btn-small" type="button" [disabled]="columns().length >= maxColumns" (click)="addColumn()">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+            Spalte hinzufügen
+          </button>
+        }
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="panel settings">
+        <h3>Einstellungen</h3>
+        <fieldset [disabled]="readOnly()">
+          <label class="check">
+            <input type="checkbox" [checked]="s.anonymous" (change)="updateSettings({ anonymous: checked($event) })" />
+            Karten ohne Namen
+          </label>
+        </fieldset>
+
+        <h4>Schritte</h4>
+        <fieldset [disabled]="readOnly()">
+          @for (phase of optionalPhases; track phase) {
+            <label class="check">
+              <input type="checkbox" [checked]="s.enabledPhases[phase]" (change)="togglePhase(phase, checked($event))" />
+              {{ labels[phase] }}
+            </label>
+          }
+          @if (s.enabledPhases.checkin) {
+            <div class="question">
+              <label class="label" for="lobby-checkin">Frage fürs Stimmungsbild</label>
+              <input id="lobby-checkin" class="input" maxlength="140" [value]="s.checkInQuestion" (change)="updateSettings({ checkInQuestion: inputValue($event) })" />
+            </div>
+          }
+        </fieldset>
+
+        <h4>Timer in Minuten</h4>
+        <fieldset class="timers" [disabled]="readOnly()">
+          @for (phase of timedPhases; track phase) {
+            <label class="inline">
+              {{ labels[phase] }}
+              <input class="input number" type="number" min="0" max="60" [value]="s.timerMinutes[phase] ?? 0" (change)="setTimerMinutes(phase, inputValue($event))" />
+            </label>
+          }
+        </fieldset>
+      </section>
+
+      @if (!readOnly()) {
+        <section class="panel import-panel">
+          <h3>Maßnahmen der letzten Retro</h3>
+          <p class="muted">Lade den JSON-Export der letzten Retro, um offene Maßnahmen im Rückblick zu besprechen.</p>
+          @if (importedCount()) {
+            <p class="imported">{{ importedCount() }} Maßnahmen importiert.</p>
+          }
+          <app-import-button />
+        </section>
+      }
+    </div>
   </div>
 }

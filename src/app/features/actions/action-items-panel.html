@@ -1,5 +1,5 @@
 <section class="panel actions">
-  <h2>Maßnahmen dieser Retro</h2>
+  <h2 class="heading">Maßnahmen dieser Retro<span class="pill" aria-hidden="true">{{ items().length }}</span></h2>
   @if (items().length === 0) {
     <p class="muted">Noch keine Maßnahmen.</p>
   } @else {
@@ -21,9 +21,9 @@
             </form>
           } @else {
             <strong class="title">{{ item.title }}</strong>
-            <span class="muted">Verantwortlich: {{ item.owner }}</span>
+            <span class="muted line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 21a7.5 7.5 0 0 1 15 0" /></svg>Verantwortlich: {{ item.owner }}</span>
             @if (item.dueDate) {
-              <span class="muted">Fällig: {{ item.dueDate }}</span>
+              <span class="muted line"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17" /><path d="M8 3v4" /><path d="M16 3v4" /></svg>Fällig: {{ item.dueDate }}</span>
             }
             @if (room.canEdit()) {
               <div class="row">

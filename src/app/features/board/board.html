@@ -2,12 +2,19 @@
   <div class="layout">
     <section class="board" aria-label="Board">
       @if (room.isClosed()) {
-        <p class="notice" role="status">Die Retro ist abgeschlossen. Änderungen sind nicht mehr möglich.</p>
+        <p class="notice" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>Die Retro ist abgeschlossen. Änderungen sind nicht mehr möglich.</p>
       }
 
       @if (room.isModerator() && room.canEdit()) {
-        <div class="notice">
-          <span>{{ cardsHidden() ? 'Karten sind verdeckt. Alle sehen nur ihre eigenen.' : 'Alle sehen alle Karten.' }}</span>
+        <div class="notice" [class.is-hidden]="cardsHidden()">
+          <span class="notice-icon" aria-hidden="true">
+            @if (cardsHidden()) {
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2" /><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m2 2 20 20" /></svg>
+            } @else {
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+            }
+          </span>
+          <span class="notice-text">{{ cardsHidden() ? 'Karten sind verdeckt. Alle sehen nur ihre eigenen.' : 'Alle sehen alle Karten.' }}</span>
           <button class="btn btn-small" type="button" [attr.aria-pressed]="cardsHidden()" (click)="toggleHidden()">
             {{ cardsHidden() ? 'Karten aufdecken' : 'Karten verdecken' }}
           </button>
@@ -16,7 +23,7 @@
           }
         </div>
       } @else if (cardsHidden()) {
-        <p class="notice" role="status">Die Karten sind verdeckt. Du siehst nur deine eigenen, bis die Moderation aufdeckt.</p>
+        <p class="notice is-hidden" role="status"><span class="notice-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2" /><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m2 2 20 20" /></svg></span>Die Karten sind verdeckt. Du siehst nur deine eigenen, bis die Moderation aufdeckt.</p>
       }
 
       <div class="columns" [class.drag-active]="dragCardId() !== null">
@@ -29,7 +36,11 @@
             (drop)="dropOnColumn($event, column)"
           >
             <header class="column-header">
-              <h2 class="column-title" [id]="'column-' + column.id">{{ column.name }}</h2>
+              <div class="column-head">
+                <span class="column-dot" aria-hidden="true"></span>
+                <h2 class="column-title" [id]="'column-' + column.id">{{ column.name }}</h2>
+                <span class="pill count" aria-hidden="true">{{ cardsFor(column.id).length }}</span>
+              </div>
               <p class="muted column-prompt">{{ column.prompt }}</p>
             </header>
 
@@ -51,6 +62,7 @@
                 <div class="composer-row">
                   <span class="muted counter">{{ draft(column.id).length }} / {{ maxCardLength }}</span>
                   <button class="btn btn-primary btn-small" type="submit" [attr.aria-label]="'Karte in ' + column.name + ' hinzufügen'" [disabled]="!draft(column.id).trim()">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
                     Hinzufügen
                   </button>
                 </div>

@@ -1,10 +1,10 @@
 @if (room.snapshot(); as snapshot) {
   <div class="close">
     @if (room.isClosed()) {
-      <p class="banner" role="status">Retro abgeschlossen</p>
+      <p class="banner" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.5 9.5" /></svg>Retro abgeschlossen</p>
     }
 
-    <section class="panel">
+    <section class="panel summary">
       <h2>Zusammenfassung</h2>
       <dl class="stats">
         <div>
@@ -29,7 +29,7 @@
           @for (item of actionItems(); track item.id) {
             <li>
               <strong>{{ item.title }}</strong>
-              <span class="status">{{ statusLabels[item.status] }}</span>
+              <span class="status" [attr.data-status]="item.status">{{ statusLabels[item.status] }}</span>
               <span class="muted">
                 {{ item.owner || 'Ohne Verantwortliche' }}
                 @if (item.dueDate) {
@@ -63,15 +63,15 @@
       <h3>Export</h3>
       <p class="muted">Die Daten liegen nur in den Browsern der Teilnehmenden. Exportiere die Retro, um sie zu behalten.</p>
       <div class="actions">
-        <button class="btn" type="button" (click)="copyMarkdown()">Markdown kopieren</button>
-        <button class="btn" type="button" (click)="downloadMarkdown()">Markdown herunterladen</button>
-        <button class="btn" type="button" (click)="downloadJson()">JSON herunterladen</button>
+        <button class="btn" type="button" (click)="copyMarkdown()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5" /><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" /></svg>Markdown kopieren</button>
+        <button class="btn" type="button" (click)="downloadMarkdown()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>Markdown herunterladen</button>
+        <button class="btn" type="button" (click)="downloadJson()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>JSON herunterladen</button>
         <span class="muted" role="status">{{ copied() ? 'Kopiert' : '' }}</span>
       </div>
     </section>
 
     @if (room.isModerator()) {
-      <section class="panel">
+      <section class="panel finish">
         @if (room.isClosed()) {
           <p class="muted">Das Board ist schreibgeschützt.</p>
           <button class="btn" type="button" (click)="reopen()">Wieder öffnen</button>
